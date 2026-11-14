@@ -110,9 +110,9 @@ public class BattleCharacterManager : MonoBehaviour
         // 덱 카드 추가
         // =================================================
 
-        foreach (CardData cardData in data.player_character_deck)
+        foreach (CardAndLevel cardAndLevelData in data.player_character_deck)
         {
-            if (cardData == null)
+            if (cardAndLevelData == null)
             {
                 Debug.LogError(
                     "덱에 NULL 카드 존재 : " +
@@ -123,7 +123,7 @@ public class BattleCharacterManager : MonoBehaviour
             }
 
             character.deck_card_list.Add(
-                new CardVariable(cardData)
+                new CardVariable(cardAndLevelData)
             );
         }
 

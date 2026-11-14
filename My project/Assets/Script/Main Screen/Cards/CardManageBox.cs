@@ -66,7 +66,7 @@ public class CardManageBox : MonoBehaviour
     // 카드
     // =========================================================
 
-    public List<CardData> cards;
+    public List<CardAndLevel> cards;
 
 
     // 현재 카드 상호작용
@@ -147,7 +147,7 @@ public class CardManageBox : MonoBehaviour
     // 카드 추가
     // =========================================================
 
-    public void CardAdd(CardData card)
+    public void CardAdd(CardAndLevel card)
     {
         if (card == null)
         {
@@ -217,11 +217,10 @@ public class CardManageBox : MonoBehaviour
     // 카드 표시
     // =========================================================
 
-    public void ShowCards(List<CardData> cardList)
+    public void ShowCards(List<CardAndLevel> cardList)
     {
         if (cardList == null)
             return;
-
 
         cards = cardList;
 
@@ -241,7 +240,7 @@ public class CardManageBox : MonoBehaviour
     // =========================================================
 
     public void ShowCards(
-        List<CardData> cardList,
+        List<CardAndLevel> cardList,
         IDeckCardInteraction interaction)
     {
         if (cardList == null)
@@ -346,8 +345,7 @@ public class CardManageBox : MonoBehaviour
 
         for (int i = 0; i < cards.Count; i++)
         {
-            CardData card = cards[i];
-
+            CardAndLevel card = cards[i];
 
             if (card == null)
             {
@@ -356,7 +354,7 @@ public class CardManageBox : MonoBehaviour
             }
 
 
-            if (!IsCardMatchFilter(card))
+            if (!IsCardMatchFilter(card.cardData))
                 continue;
 
 

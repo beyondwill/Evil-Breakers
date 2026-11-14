@@ -25,4 +25,6 @@ public class RelicItemInfo : ItemData
     public RelicItemSort relicSort;
 
     public List<ItemEffect> itemEffectList;
+
+    public float relicPurgeProbability = 1f;
 }

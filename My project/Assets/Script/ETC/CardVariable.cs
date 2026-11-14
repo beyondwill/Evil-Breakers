@@ -5,32 +5,18 @@ public class CardVariable
 {
     public CardData original_card_info;     // 원본 카드 정보
     public int current_card_cost;           // 현재 카드 비용
+    public int cardLevel;                   // 카드 레벨
     public bool can_use;                    // 카드를 낼 수 있는가?
 
-    public CardVariable(CardData c)
+    public CardVariable(CardAndLevel CAL)
     {
-        original_card_info = c;
-        Debug.Log(c.name);
-        current_card_cost = c.card_cost;
+        original_card_info = CAL.cardData;
+        current_card_cost = CAL.cardData.card_cost;
+        cardLevel = CAL.level;
     }
 
-    public int DamageCalculation()
+    public CardVariable(CardData CD)
     {
-        return 100;
-    }
-
-    public int DrawCalculation()
-    {
-        return 1;
-    }
-
-    public int ManaCalculation()
-    {
-        return 3;
-    }
-
-    public int HealCalculation()
-    {
-        return 100;
+        original_card_info = CD;
     }
 }

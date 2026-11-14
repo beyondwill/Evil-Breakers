@@ -28,7 +28,7 @@ public class PlayerCharacterData
     public int current_armor_level;                                                 // 현재 방어도 레벨
     public int current_exp;                                                         // 현재 경험치
     public List<RelicInfo> relicInfoList = new List<RelicInfo>();                   // 유물 리스트
-    public List<CardData> player_character_deck = new List<CardData>();             // 플레이어 덱 리스트 (덱 구현)
+    public List<CardAndLevel> player_character_deck = new List<CardAndLevel>();     // 플레이어 덱 리스트 (덱 구현)
     public List<EquipmentSlot> player_equipment_list = new List<EquipmentSlot>();   // 장비 리스트
 
     // 빈 생성자
@@ -58,7 +58,7 @@ public class PlayerCharacterData
             new List<RelicInfo>(other.relicInfoList);
 
         player_character_deck =
-            new List<CardData>(other.player_character_deck);
+            new List<CardAndLevel>(other.player_character_deck);
 
         player_equipment_list =
             new List<EquipmentSlot>(other.player_equipment_list);

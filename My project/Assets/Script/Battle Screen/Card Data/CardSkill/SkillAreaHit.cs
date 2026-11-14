@@ -2,9 +2,9 @@ using UnityEngine;
 
 // 범위 타격
 [CreateAssetMenu(menuName = "Skill/AreaHit")]
-public class AreaHit : SkillType
+public class SkillAreaHit : SkillType
 {
-    public SingleHit singleHit;
+    public SkillSingleHit singleHit;
 
     public override void ExecuteEffects(SkillContext s)
     {

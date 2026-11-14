@@ -16,6 +16,7 @@ public class CardView : MonoBehaviour
     [SerializeField] private TextMeshProUGUI card_type;
     [SerializeField] private TextMeshProUGUI card_cost;
     [SerializeField] private TextMeshProUGUI card_text;
+    [SerializeField] private TextMeshProUGUI card_level;
 
     [Header("State")]
     [SerializeField] private GameObject Playable;
@@ -223,8 +224,9 @@ public class CardView : MonoBehaviour
     // 카드 초기화 - CardData
     // =========================================================
 
-    public void CardInit(CardData CD)
+    public void CardInit(CardAndLevel CAL)
     {
+        CardData CD = CAL.cardData;
         currentCard = null;
         currentCardData = CD;
 
@@ -239,6 +241,9 @@ public class CardView : MonoBehaviour
 
         card_cost.text =
             CD.card_cost.ToString();
+
+        card_level.text =
+            CAL.level.ToString();
 
         card_text.text =
             MakeBaseText(
@@ -277,6 +282,8 @@ public class CardView : MonoBehaviour
             MakeBaseText(
                 GetLocalizedCardDescription(CD)
             );
+
+        card_level.text = CV.cardLevel.ToString();
 
         card_background.color =
             CCC.FindClassColor(CD.characterClass);

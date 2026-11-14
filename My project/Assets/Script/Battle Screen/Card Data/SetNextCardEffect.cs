@@ -21,8 +21,5 @@ public class SetNextCardEffect : CardEffect
             enemy.next_card = null;
             return;
         }
-
-        enemy.next_card =
-            new CardVariable(nextCard);
     }
 }

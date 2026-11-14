@@ -34,7 +34,7 @@ public class TalkingManager : MonoBehaviour
 
     public void Start()
     {
-        if (DataManager.Instance.GetMainData.day == 2);
+
     }
 
     private void Update()

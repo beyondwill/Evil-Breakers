@@ -2,11 +2,11 @@ public interface IDeckCardInteraction
 {
     void LeftClick(CardInteraction card);
 
-    void RightClick(CardData card);
+    void RightClick(CardAndLevel card);
 
-    void BeginDrag(CardData card);
+    void BeginDrag(CardAndLevel card);
 
-    void Drag(CardData card);
+    void Drag(CardAndLevel card);
 
-    void EndDrag(CardData card);
+    void EndDrag(CardAndLevel card);
 }

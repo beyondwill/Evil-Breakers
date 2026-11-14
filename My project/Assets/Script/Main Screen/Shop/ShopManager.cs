@@ -186,7 +186,7 @@ public class ShopManager : MonoBehaviour
     // =========================================================
 
     public void CardClick(
-        CardData card,
+        CardAndLevel card,
         bool isShop)
     {
         if (card == null)
@@ -208,7 +208,7 @@ public class ShopManager : MonoBehaviour
     // 카드 구매
     // =========================================================
 
-    private void BuyCard(CardData card)
+    private void BuyCard(CardAndLevel card)
     {
         var mainData =
             DataManager.Instance
@@ -240,7 +240,7 @@ public class ShopManager : MonoBehaviour
         // -----------------------------------------------------
 
         int price =
-            card.buy_card_cost;
+            card.cardData.buy_card_cost;
 
 
         // -----------------------------------------------------
@@ -287,7 +287,7 @@ public class ShopManager : MonoBehaviour
     // 카드 판매
     // =========================================================
 
-    private void SellCard(CardData card)
+    private void SellCard(CardAndLevel card)
     {
         var mainData =
             DataManager.Instance
@@ -319,7 +319,7 @@ public class ShopManager : MonoBehaviour
         // -----------------------------------------------------
 
         int price =
-            card.sell_card_cost;
+            card.cardData.sell_card_cost;
 
 
         // -----------------------------------------------------

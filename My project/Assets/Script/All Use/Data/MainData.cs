@@ -9,7 +9,7 @@ public class MainData
     public int money = 0;
     public int day = 0;
 
-    public List<CardData> storage_cards_list = new();
+    public List<CardAndLevel> storage_cards_list = new();
     public List<InventoryItem> inventoryItemList = new();
     public List<EquipmentInfo> equipmentInfoList = new();
     public List<MapData> mapDataList = new();
@@ -91,7 +91,6 @@ public class MainData
     {
         if (index < 0 || index >= inventoryItemList.Count)
             return null;
-
 
         return inventoryItemList[index];
     }

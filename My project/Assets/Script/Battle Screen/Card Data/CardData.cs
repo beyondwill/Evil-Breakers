@@ -1,4 +1,6 @@
+using JetBrains.Annotations;
 using System.Collections.Generic;
+using UnityEditor;
 using UnityEngine;
 
 // =========================================================
@@ -95,6 +97,27 @@ public class CardEffectEntry
 }
 
 // =========================================================
+// 카드 및 레벨
+// =========================================================
+[System.Serializable]
+public class CardAndLevel
+{
+    public CardData cardData;
+    public int level;
+}
+
+// =========================================================
+// 레벨 별 카드 정보
+// =========================================================
+[System.Serializable]
+
+public class SkillEffectPerLevel
+{
+    public int level;
+    public List<SkillEntry> SkillEntryList;
+}
+
+// =========================================================
 // 카드 데이터
 // =========================================================
 
@@ -105,32 +128,20 @@ public class CardEffectEntry
 public class CardData : DataEntity
 {
     [Header("Info")]
-
-    public CharacterClass characterClass;
-
-    public CardType cardType;
-
-    public CardTarget cardTarget;
-
-    public CardRarity cardRarity;
-
-    public CardPeriod cardPeriod;
+    public CharacterClass characterClass;               // 캐릭터 직업
+    public CardType cardType;                           // 카드 타입
+    public CardTarget cardTarget;                       // 카드 대상
+    public CardRarity cardRarity;                       // 카드 희귀도
+    public CardPeriod cardPeriod;                       // 카드 기간
 
 
-    public Sprite card_image;
-
-    public string card_name;
-
-    public int card_cost;
-
-    public int buy_card_cost;
-
-    public int sell_card_cost;
-
-    public bool useAccuracy = false;
-
-    public float accuracy = 0f;
-
+    public Sprite card_image;                           // 카드 이미지
+    public string card_name;                            // 카드 명
+    public int card_cost;                               // 카드 비용
+    public int buy_card_cost;                           // 구매 카드 비용
+    public int sell_card_cost;                          // 판매 카드 비용
+    public bool useAccuracy = false;                    // 정확도 사용 여부
+    public float accuracy = 0f;                         // 정확도
 
     [TextArea]
     public string card_description;
@@ -157,7 +168,7 @@ public class CardData : DataEntity
 
     public List<CardEffectEntry> effects = new();
 
-    public List<SkillEntry> skillEffectEntry = new();
+    public List<SkillEffectPerLevel> skillEffectEntry = new();
 
-    public List<SkillEntry> skillEffectEntryBonus = new();
+    public List<SkillEffectPerLevel> skillEffectEntryBonus = new();
 }

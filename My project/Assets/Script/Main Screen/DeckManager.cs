@@ -46,8 +46,8 @@ public class DeckManager : MonoBehaviour
     // 현재 캐릭터에게 표시할 보관함 카드
     // =========================================================
 
-    private List<CardData> filteredStorageCards =
-        new List<CardData>();
+    private List<CardAndLevel> filteredStorageCards =
+        new List<CardAndLevel>();
 
 
     // =========================================================
@@ -253,7 +253,7 @@ public class DeckManager : MonoBehaviour
         filteredStorageCards.Clear();
 
 
-        List<CardData> storageDeck =
+        List<CardAndLevel> storageDeck =
             DataManager.Instance
                 .GetAllData
                 .main_data
@@ -263,11 +263,12 @@ public class DeckManager : MonoBehaviour
         int neutralCardCount = 0;
 
 
-        foreach (CardData card in storageDeck)
+        foreach (CardAndLevel CAL in storageDeck)
         {
-            if (card == null)
+            if (CAL == null)
                 continue;
 
+            CardData card = CAL.cardData;
 
             // -------------------------------------------------
             // 직업 카드
@@ -275,7 +276,7 @@ public class DeckManager : MonoBehaviour
 
             if (card.characterClass == currentClass)
             {
-                filteredStorageCards.Add(card);
+                filteredStorageCards.Add(CAL);
 
                 continue;
             }
@@ -290,7 +291,7 @@ public class DeckManager : MonoBehaviour
             {
                 if (neutralCardCount < 2)
                 {
-                    filteredStorageCards.Add(card);
+                    filteredStorageCards.Add(CAL);
 
                     neutralCardCount++;
                 }
@@ -323,7 +324,7 @@ public class DeckManager : MonoBehaviour
     // =========================================================
 
     public void MoveCard(
-        CardData card,
+        CardAndLevel card,
         bool isPlayer)
     {
         if (currentPCD == null)
@@ -334,11 +335,11 @@ public class DeckManager : MonoBehaviour
             return;
 
 
-        List<CardData> playerDeck =
+        List<CardAndLevel> playerDeck =
             currentPCD.player_character_deck;
 
 
-        List<CardData> storageDeck =
+        List<CardAndLevel> storageDeck =
             DataManager.Instance
                 .GetAllData
                 .main_data
@@ -411,8 +412,8 @@ public class DeckManager : MonoBehaviour
 
 
             bool isValidCard =
-                card.characterClass == currentClass ||
-                card.characterClass == CharacterClass.Neutral;
+                card.cardData.characterClass == currentClass ||
+                card.cardData.characterClass == CharacterClass.Neutral;
 
 
             if (!isValidCard)

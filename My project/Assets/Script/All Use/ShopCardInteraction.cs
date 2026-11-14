@@ -34,7 +34,7 @@ public class ShopCardInteraction : IDeckCardInteraction
     // 우클릭
     // =========================================================
 
-    public void RightClick(CardData card)
+    public void RightClick(CardAndLevel card)
     {
 
     }
@@ -44,19 +44,19 @@ public class ShopCardInteraction : IDeckCardInteraction
     // 드래그
     // =========================================================
 
-    public void BeginDrag(CardData card)
+    public void BeginDrag(CardAndLevel card)
     {
 
     }
 
 
-    public void Drag(CardData card)
+    public void Drag(CardAndLevel card)
     {
 
     }
 
 
-    public void EndDrag(CardData card)
+    public void EndDrag(CardAndLevel card)
     {
 
     }

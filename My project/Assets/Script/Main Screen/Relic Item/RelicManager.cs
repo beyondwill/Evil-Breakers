@@ -1,3 +1,4 @@
+
 using System;
 using System.Collections.Generic;
 using TMPro;
@@ -24,21 +25,30 @@ public class RelicManager : MonoBehaviour
     [SerializeField] private TextMeshProUGUI currentRelicName;
     [SerializeField] private TextMeshProUGUI currentRelicText;
 
+    [Header("Relic Action Buttons")]
+    [SerializeField] private Button equipButton;
+    [SerializeField] private Button unequipButton;
+
     [Header("Purification UI")]
     [SerializeField] private IconButton purificationSelectedIcon;
     [SerializeField] private IconButton purificationWaterIcon;
     [SerializeField] private ItemData purificationWaterItem;
     [SerializeField] private Button purifyButton;
 
+    [Header("Upgrade Complete Window")]
+    [SerializeField] private GameObject upgradeCompleteWindow;
+    [SerializeField] private IconButton upgradeCompleteIcon;
+    [SerializeField] private TextMeshProUGUI upgradeCompleteText;
+
     // 최초 진입 시 정렬된 전체 유물 순서
     private List<ItemData> relicList = new();
 
-    private ItemData pendingRelic;
     private ItemData selectedRelic;
 
     private RelicMode currentMode = RelicMode.Manage;
 
     private const int MAX_RELIC_COUNT = 3;
+
 
     private MainData GetMainData()
     {
@@ -72,6 +82,8 @@ public class RelicManager : MonoBehaviour
             currentRelicIcon == null ||
             currentRelicName == null ||
             currentRelicText == null ||
+            equipButton == null ||
+            unequipButton == null ||
             purificationSelectedIcon == null ||
             purificationWaterIcon == null ||
             purificationWaterItem == null ||
@@ -118,14 +130,12 @@ public class RelicManager : MonoBehaviour
         // 전체 유물 순서 생성
         InitializeRelicOrder();
 
-        pendingRelic = null;
         selectedRelic = null;
-
         currentMode = RelicMode.Manage;
 
         RefreshUI();
 
-        //Debug.Log("[Relic] 초기화 완료");
+        Debug.Log("[Relic] 초기화 완료");
     }
 
 
@@ -173,13 +183,13 @@ public class RelicManager : MonoBehaviour
 
         MainData data = GetMainData();
 
-        // 1. 장착된 유물 먼저 추가 (이름순)
+        // 1. 장착된 유물 먼저 추가
         foreach (ItemData relic in data.relicItems)
         {
             AddRelicToOrder(relic);
         }
 
-        // 2. 미장착 유물 추가 (이름순)
+        // 2. 미장착 유물 추가
         foreach (ItemData relic in data.storageRelicList)
         {
             AddRelicToOrder(relic);
@@ -217,7 +227,6 @@ public class RelicManager : MonoBehaviour
         currentMode = RelicMode.Manage;
 
         selectedRelic = null;
-        pendingRelic = null;
 
         RefreshUI();
 
@@ -229,7 +238,6 @@ public class RelicManager : MonoBehaviour
         currentMode = RelicMode.Purification;
 
         selectedRelic = null;
-        pendingRelic = null;
 
         RefreshUI();
 
@@ -252,10 +260,42 @@ public class RelicManager : MonoBehaviour
 
         RefreshRelicInformation(selectedRelic);
 
+        RefreshRelicActionButtons();
+
         if (currentMode == RelicMode.Purification)
         {
             RefreshPurificationUI();
         }
+    }
+
+
+    // ========================================
+    // 장착 / 해제 버튼 표시
+    // ========================================
+
+    private void RefreshRelicActionButtons()
+    {
+        // 정화 모드이거나 선택한 유물이 없는 경우
+        if (currentMode != RelicMode.Manage ||
+            selectedRelic == null)
+        {
+            equipButton.gameObject.SetActive(false);
+            unequipButton.gameObject.SetActive(false);
+
+            return;
+        }
+
+        MainData data = GetMainData();
+
+        bool isEquipped = data.relicItems.Contains(selectedRelic);
+
+        // 장착 여부에 따라 버튼 하나만 표시
+        equipButton.gameObject.SetActive(!isEquipped);
+        unequipButton.gameObject.SetActive(isEquipped);
+
+        // 장착 슬롯이 가득 찬 경우 장착 버튼 비활성화
+        equipButton.interactable =
+            data.relicItems.Count < MAX_RELIC_COUNT;
     }
 
 
@@ -319,8 +359,7 @@ public class RelicManager : MonoBehaviour
 
         MainData data = GetMainData();
 
-        // 기존 relicList 순서를 그대로 사용
-        // 데이터의 장착/보유 목록 순서는 변경하지 않음
+        // 기존 relicList 순서 유지
         foreach (ItemData relic in relicList)
         {
             if (relic == null)
@@ -352,17 +391,13 @@ public class RelicManager : MonoBehaviour
             {
                 if (isEquipped)
                     displayText = "장착됨";
-
-                icon.ToggleButtonActive(!isEquipped);
-            }
-            else
-            {
-                icon.SetText("");
-                icon.ToggleButtonActive(true);
             }
 
             icon.SetText(displayText);
             icon.SetSelected(relic == selectedRelic);
+            if (currentMode == RelicMode.Manage) icon.ToggleButtonSelectableActive(!isEquipped);
+            // 장착된 유물도 클릭 가능
+            icon.ToggleButtonActive(true);
 
             icon.ActionAdd(() =>
             {
@@ -383,45 +418,14 @@ public class RelicManager : MonoBehaviour
 
         selectedRelic = relic;
 
-        // 정화 모드
         if (currentMode == RelicMode.Purification)
         {
             Debug.Log($"[Relic] 정화 대상 선택: {relic.itemName}");
-
-            RefreshUI();
-            return;
         }
-
-        // 유물 관리 모드
-        MainData data = GetMainData();
-
-        if (data.relicItems.Contains(relic))
-            return;
-
-        Debug.Log($"[Relic] 유물 선택: {relic.itemName}");
-
-        CompactEquippedRelics();
-
-        // 빈 장착 슬롯이 있으면 자동 장착
-        if (data.relicItems.Count < MAX_RELIC_COUNT)
+        else
         {
-            data.relicItems.Add(relic);
-
-            data.storageRelicList.Remove(relic);
-
-            pendingRelic = null;
-
-            Debug.Log($"[Relic] 자동 장착: {relic.itemName}");
-
-            // relicList 순서는 변경하지 않음
-            RefreshUI();
-            return;
+            Debug.Log($"[Relic] 유물 선택: {relic.itemName}");
         }
-
-        // 슬롯이 모두 찼으면 교체 대기
-        pendingRelic = relic;
-
-        Debug.Log($"[Relic] 교체 대기: {relic.itemName}");
 
         RefreshUI();
     }
@@ -441,75 +445,94 @@ public class RelicManager : MonoBehaviour
         if (index < 0 || index >= MAX_RELIC_COUNT)
             return;
 
-        ItemData oldRelic = index < data.relicItems.Count
-            ? data.relicItems[index]
-            : null;
-
-
-        // 교체 대기 중인 유물이 있는 경우
-        if (pendingRelic != null)
-        {
-            if (oldRelic == pendingRelic)
-            {
-                pendingRelic = null;
-                selectedRelic = null;
-
-                RefreshUI();
-                return;
-            }
-
-            // 기존 유물을 보유 목록 맨 뒤에 추가
-            if (oldRelic != null &&
-                !data.storageRelicList.Contains(oldRelic))
-            {
-                data.storageRelicList.Add(oldRelic);
-            }
-
-            // 새 유물을 보유 목록에서 제거
-            data.storageRelicList.Remove(pendingRelic);
-
-            // 기존 슬롯에 새 유물 장착
-            data.relicItems[index] = pendingRelic;
-
-            Debug.Log(
-                $"[Relic] 교체 완료: " +
-                $"{oldRelic?.itemName} → {pendingRelic.itemName}"
-            );
-
-            selectedRelic = pendingRelic;
-            pendingRelic = null;
-
-            // relicList 순서는 변경하지 않음
-            RefreshUI();
-            return;
-        }
-
-
-        // 빈 슬롯 클릭
-        if (oldRelic == null)
+        if (index >= data.relicItems.Count)
         {
             selectedRelic = null;
+            RefreshUI();
+            return;
+        }
+
+        ItemData relic = data.relicItems[index];
+
+        if (relic == null)
+            return;
+
+        selectedRelic = relic;
+
+        Debug.Log($"[Relic] 장착 유물 선택: {relic.itemName}");
+
+        RefreshUI();
+    }
+
+
+    // ========================================
+    // 유물 장착
+    // ========================================
+
+    public void EquipSelectedRelic()
+    {
+        if (currentMode != RelicMode.Manage ||
+            selectedRelic == null)
+            return;
+
+        MainData data = GetMainData();
+
+        // 이미 장착된 유물인지 확인
+        if (data.relicItems.Contains(selectedRelic))
+            return;
+
+        CompactEquippedRelics();
+
+        // 장착 슬롯 확인
+        if (data.relicItems.Count >= MAX_RELIC_COUNT)
+        {
+            Debug.LogWarning("[Relic] 장착 슬롯이 가득 찼습니다.");
 
             RefreshUI();
             return;
         }
 
+        // 장착
+        data.relicItems.Add(selectedRelic);
 
-        // 장착 해제
-        data.relicItems.RemoveAt(index);
+        // 보유 목록에서 제거
+        data.storageRelicList.Remove(selectedRelic);
 
-        if (!data.storageRelicList.Contains(oldRelic))
+        Debug.Log($"[Relic] 장착 완료: {selectedRelic.itemName}");
+
+        RefreshUI();
+    }
+
+
+    // ========================================
+    // 유물 장착 해제
+    // ========================================
+
+    public void UnequipSelectedRelic()
+    {
+        if (currentMode != RelicMode.Manage ||
+            selectedRelic == null)
+            return;
+
+        MainData data = GetMainData();
+
+        // 장착 여부 확인
+        if (!data.relicItems.Contains(selectedRelic))
+            return;
+
+        ItemData relic = selectedRelic;
+
+        // 장착 목록에서 제거
+        data.relicItems.Remove(relic);
+
+        // 보유 목록으로 이동
+        if (!data.storageRelicList.Contains(relic))
         {
-            data.storageRelicList.Add(oldRelic);
+            data.storageRelicList.Add(relic);
         }
 
-        // 선택 및 정보 초기화
-        selectedRelic = null;
-        pendingRelic = null;
+        Debug.Log($"[Relic] 장착 해제: {relic.itemName}");
 
-        Debug.Log($"[Relic] 장착 해제: {oldRelic.itemName}");
-
-        // relicList 순서는 변경하지 않음
         RefreshUI();
     }
 
@@ -573,7 +596,7 @@ public class RelicManager : MonoBehaviour
             selectedRelic != null &&
             GetPurificationWaterAmount() >= 1;
 
-        purifyButton.interactable = canPurify;
+        purifyButton.gameObject.SetActive(canPurify);
     }
 
 
@@ -622,6 +645,8 @@ public class RelicManager : MonoBehaviour
         // 유물 정화 처리
         data.purgedRelicList.Add(selectedRelic);
 
+        ShowUpgradeCompleteWindow(selectedRelic);
+
         Debug.Log($"[Relic] 정화 완료: {selectedRelic.itemName}");
 
         selectedRelic = null;
@@ -640,14 +665,12 @@ public class RelicManager : MonoBehaviour
     {
         if (relic == null)
         {
-            // 아이콘 완전 초기화
             currentRelicIcon.SetColor(Color.white);
             currentRelicIcon.SetText("");
             currentRelicIcon.SetAmount(0);
             currentRelicIcon.SetSelected(false);
             currentRelicIcon.SetNone();
 
-            // 이름 및 설명 완전 초기화
             currentRelicName.text = "";
             currentRelicText.text = "";
 
@@ -661,5 +684,21 @@ public class RelicManager : MonoBehaviour
 
         currentRelicName.text = relic.itemName;
         currentRelicText.text = relic.description;
+        if (currentMode == RelicMode.Purification)
+        {
+            currentRelicText.text += '\n' + "정화 확률: " + (int)((RelicItemInfo)relic).relicPurgeProbability * 100 + "%";
+        }
+    }
+
+
+    // ========================================
+    // 업그레이드 완료 창
+    // ========================================
+
+    public void ShowUpgradeCompleteWindow(ItemData RI)
+    {
+        upgradeCompleteWindow.SetActive(true);
+        upgradeCompleteIcon.SetItemData(RI);
+        upgradeCompleteText.text = RI.itemName + " 정화 성공!";
     }
 }

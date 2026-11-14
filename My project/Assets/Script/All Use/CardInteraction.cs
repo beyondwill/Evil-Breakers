@@ -11,7 +11,7 @@ public class CardInteraction : MonoBehaviour,
     IPointerExitHandler
 {
     private CardVariable battleCard;
-    private CardData deckCard;
+    private CardAndLevel deckCard;
 
     // 덱 카드 위치
     private int deckIndex;
@@ -48,7 +48,7 @@ public class CardInteraction : MonoBehaviour,
     // 덱 편집 카드 초기화
     // ================================
     public void Init(
-        CardData card,
+        CardAndLevel card,
         IDeckCardInteraction interaction)
     {
         deckCard = card;
@@ -70,7 +70,7 @@ public class CardInteraction : MonoBehaviour,
 
     public CardVariable BattleCard => battleCard;
 
-    public CardData DeckCard => deckCard;
+    public CardAndLevel DeckCard => deckCard;
 
     public int DeckIndex => deckIndex;
 

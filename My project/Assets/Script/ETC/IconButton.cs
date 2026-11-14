@@ -15,6 +15,7 @@ public class IconButton : MonoBehaviour,
     [SerializeField] private Image background_image;
     [SerializeField] private TextMeshProUGUI amountText;
     [SerializeField] private GameObject unselectableImage;
+    [SerializeField] private GameObject selectableDarkImage;
     [SerializeField] private TextMeshProUGUI specialText;
 
     [Header("Selection")]
@@ -320,11 +321,13 @@ public class IconButton : MonoBehaviour,
 
         if (unselectableImage != null)
             unselectableImage.SetActive(!value);
+    }
 
-        //Debug.Log(
-        //    $"[IconButton] {gameObject.name} / Interactable: " +
-        //    (button != null ? button.interactable.ToString() : "Button Null")
-        //);
+    // 클릭은 가능한 배경
+    public void ToggleButtonSelectableActive(bool value)
+    {
+        if (selectableDarkImage != null)
+            selectableDarkImage.SetActive(!value);
     }
 
 
@@ -333,6 +336,9 @@ public class IconButton : MonoBehaviour,
         button_image.enabled = true;
 
         button_image.sprite = empty_image;
+        PointerEnterRemove();
+        PointerExitRemove();
+        ActionRemove();
 
         SetAmount(0);
     }
