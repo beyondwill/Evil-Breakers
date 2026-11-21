@@ -20,6 +20,7 @@ public class CardView : MonoBehaviour
 
     [Header("State")]
     [SerializeField] private GameObject Playable;
+    [SerializeField] private GameObject UnplayableNocondition;
     [SerializeField] private GameObject Special;
 
     [Header("Localization")]
@@ -489,6 +490,8 @@ public class CardView : MonoBehaviour
     {
         Playable.SetActive(true);
         Special.SetActive(false);
+        card_cost.color = Color.white;
+        ShowUnplayableNoCondition(false);
     }
 
 
@@ -496,6 +499,11 @@ public class CardView : MonoBehaviour
     {
         Playable.SetActive(false);
         Special.SetActive(true);
+    }
+
+    public void ShowUnplayableNoCondition(bool b = true)
+    {
+        UnplayableNocondition.SetActive(b);
     }
 
 
@@ -520,9 +528,18 @@ public class CardView : MonoBehaviour
         // 1. 기본적으로 카드를 낼 수 있는가?
         // =====================================================
 
-        if (!CardManager.Instance.CanStartCard(currentCard))
+        if (!(CardManager.Instance.CanStartCard(currentCard) == CardPossibleSort.Possible))
         {
             ShowUnplayable();
+            switch (CardManager.Instance.CanStartCard(currentCard))
+            {
+                case CardPossibleSort.NoCondition:
+                    ShowUnplayableNoCondition();
+                    break;
+                case CardPossibleSort.NoEnergy:
+                    card_cost.color = Color.red;
+                    break;
+            }
             return;
         }
 

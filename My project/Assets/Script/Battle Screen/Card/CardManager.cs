@@ -3,6 +3,16 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
+// 카드 가능 분류
+public enum CardPossibleSort
+{
+    Impossible,                 // 불가능(기본)
+    Possible,                   // 가능
+    NoEnergy,                   // 에너지 없음
+    NoCondition                 // 조건 불충족
+}
+
+
 public class CardManager : MonoBehaviour
 {
     public static CardManager Instance;
@@ -79,14 +89,14 @@ public class CardManager : MonoBehaviour
     // 카드 시작 가능 여부
     // =========================================================
 
-    public bool CanStartCard(
+    public CardPossibleSort CanStartCard(
         CardVariable card)
     {
         if (currentCharacterVariable == null)
-            return false;
+            return CardPossibleSort.Impossible;
 
         if (card == null)
-            return false;
+            return CardPossibleSort.Impossible;
 
 
         // -----------------------------------------------------
@@ -94,8 +104,7 @@ public class CardManager : MonoBehaviour
         // -----------------------------------------------------
 
         if (!currentCharacterVariable.hand_card_list.Contains(card))
-            return false;
-
+            return CardPossibleSort.Impossible;
 
         // -----------------------------------------------------
         // 에너지 확인
@@ -104,7 +113,7 @@ public class CardManager : MonoBehaviour
         if (currentCharacterVariable.current_energy <
             card.current_card_cost)
         {
-            return false;
+            return CardPossibleSort.NoEnergy;
         }
 
 
@@ -116,11 +125,10 @@ public class CardManager : MonoBehaviour
             card,
             null))
         {
-            return false;
+            return CardPossibleSort.NoCondition;
         }
 
-
-        return true;
+        return CardPossibleSort.Possible;
     }
 
 

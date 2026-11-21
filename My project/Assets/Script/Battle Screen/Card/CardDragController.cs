@@ -43,7 +43,7 @@ public class CardDragController : MonoBehaviour
         if (CardManager.Instance.IsCardEffectRunning)
             return;
 
-        if (!CardManager.Instance.CanStartCard(card.BattleCard))
+        if (!(CardManager.Instance.CanStartCard(card.BattleCard) == CardPossibleSort.Possible))
         {
             CharacterVariable CV =
                 CardManager.Instance.GetCurrentCharacter();

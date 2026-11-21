@@ -27,7 +27,8 @@ MonoBehaviour:
   accuracy: 100
   card_description: "3\uD134 \uB3D9\uC548 \uACF5\uACA9\uB825\uC744 2\uB9CC\uD07C
     \uC5BB\uC2B5\uB2C8\uB2E4."
-  useConditions: []
+  useConditions:
+  - {fileID: 11400000, guid: fec56546819540347936214023fbcf1a, type: 2}
   specialcardCondition: {fileID: 0}
   effects:
   - time: 0
@@ -38,3 +39,5 @@ MonoBehaviour:
     dataEntity: {fileID: 0}
     condition: {fileID: 0}
     AccuracyReset: 0
+  skillEffectEntry: []
+  skillEffectEntryBonus: []
