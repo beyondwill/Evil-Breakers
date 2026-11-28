@@ -69,18 +69,6 @@ public class CharacterRuntimeStatSort
 }
 
 
-// 버프 이름
-[Serializable]
-public class CharacterBuffSort
-{
-    public CharacterBuffType type;
-    public string buffName;
-    public Sprite buffIcon;
-    public bool isDebuff;
-}
-
-#endregion
-
 
 #region Stat Config
 
@@ -97,7 +85,7 @@ public class StatConfig : ScriptableObject
 
 
     // 버프 이름
-    public List<CharacterBuffSort> buffList = new();
+    public List<InfoData> buffList = new();
 
 
 
@@ -119,7 +107,7 @@ public class StatConfig : ScriptableObject
 
 
     // 버프 찾기
-    public CharacterBuffSort FindBuff(CharacterBuffType type)
+    public InfoData FindBuff(CharacterBuffType type)
     {
         return buffList.Find(x => x.type == type);
     }
@@ -134,9 +122,9 @@ public class StatConfig : ScriptableObject
 
     private void OnValidate()
     {
-        ValidateBaseStat();
-        ValidateRuntimeStat();
-        ValidateBuff();
+        //ValidateBaseStat();
+        //ValidateRuntimeStat();
+        //ValidateBuff();
     }
 
 
@@ -208,7 +196,7 @@ public class StatConfig : ScriptableObject
                 continue;
 
 
-            buffList.Add(new CharacterBuffSort
+            buffList.Add(new InfoData
             {
                 type = type,
                 buffName = type.ToString()
@@ -223,5 +211,5 @@ public class StatConfig : ScriptableObject
 
     #endregion
 }
-
+#endregion
 #endregion

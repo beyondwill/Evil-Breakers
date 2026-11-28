@@ -117,6 +117,8 @@ public class CharacterInfo : DataEntity
     // 대화문
     public List<CharacterDialogue> dialogues = new();
 
+    public List<CharacterBuffValue> initBuffList;       // 초기 버프 리스트
+
 
     // =====================================================
     // 스탯 가져오기

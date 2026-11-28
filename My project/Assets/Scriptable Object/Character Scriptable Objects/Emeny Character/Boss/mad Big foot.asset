@@ -13,13 +13,15 @@ MonoBehaviour:
   m_Name: mad Big foot
   m_EditorClassIdentifier: 
   data_code: mad Big foot
-  character_name: "\uBD84\uB178\uD55C \uBE45"
+  attack_impossible: 0
+  character_name: "\uBD84\uB178\uD55C \uBE45\uD48B"
   character_id: 0
   element: 0
   characterClass: 0
   character_story: "\uC4F0\uB808\uAE30\uC785\uB2C8\uB2E4."
   character_full_art: {fileID: 21300000, guid: b2c40d5c84c868845a251ac22a900632, type: 3}
   character_icon: {fileID: 21300000, guid: b2c40d5c84c868845a251ac22a900632, type: 3}
+  character_spine_data: {fileID: 0}
   icon_background_color: {r: 0.1196506, g: 1, b: 0, a: 1}
   levelStatList:
   - level: 0
@@ -48,6 +50,8 @@ MonoBehaviour:
       value: 20
     - type: 11
       value: 20
+  characterBaseStatValues: []
+  characterUpgradeBaseStatValues: []
   passiveSkillList:
   - {fileID: 11400000, guid: b94a5e20047d10a4fa1734ab48c8647f, type: 2}
   dialogues:

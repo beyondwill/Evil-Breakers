@@ -40,3 +40,11 @@ MonoBehaviour:
     dataEntity: {fileID: 11400000, guid: e3ca1b79a49b2ec42bf99057ffebf39a, type: 2}
     condition: {fileID: 0}
     AccuracyReset: 0
+  startingEffects:
+  - visual: {fileID: 11400000, guid: cf5ff3604a947944a8cfe930106493a5, type: 2}
+    effect: {fileID: 11400000, guid: 2a21385849a9735439eb6356084ba2fe, type: 2}
+    intValue: 5
+  vanishingEffects:
+  - visual: {fileID: 0}
+    effect: {fileID: 0}
+    intValue: 0

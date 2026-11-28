@@ -6,7 +6,7 @@ public class BuffUI : MonoBehaviour
     // 외부 요소
     [SerializeField] private Transform buffIconHLG;
     [SerializeField] private GameObject buffIconPrefab;
-
+    [SerializeField] private StatConfig statConfig;
 
     // ========================================
     // 버프 아이콘 보여주기
@@ -70,5 +70,10 @@ public class BuffUI : MonoBehaviour
 
             buffIconComponent.BuffInit(CBV);
         }
+    }
+
+    public StatConfig GetStatConfig()
+    {
+        return statConfig;
     }
 }

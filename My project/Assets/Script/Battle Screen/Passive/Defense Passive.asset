@@ -17,6 +17,7 @@ MonoBehaviour:
   skill_description: 
   skill_image: {fileID: 0}
   triggerType: 1
+  isOneTime: 0
   conditionList: []
   effects:
   - time: 0
@@ -27,3 +28,5 @@ MonoBehaviour:
     dataEntity: {fileID: 0}
     condition: {fileID: 0}
     AccuracyReset: 0
+  startingEffects: []
+  vanishingEffects: []

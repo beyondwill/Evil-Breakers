@@ -1,0 +1,22 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 51a1bbe3fb4f0d041a64ec6a35f32ab8, type: 3}
+  m_Name: Turn End
+  m_EditorClassIdentifier: 
+  type: 5
+  buffName: "\uD134 \uC885\uB8CC (E)"
+  buffIcon: {fileID: 0}
+  isDebuff: 0
+  buffDescription: "\uD134\uC744 \uC885\uB8CC\uD558\uACE0, \uB2E4\uC74C \uCE90\uB9AD\uD130\uC5D0\uAC8C\uB85C
+    \uC21C\uC11C\uB97C \uB118\uAE41\uB2C8\uB2E4. \uC190\uC5D0 \uC788\uB294 \uBAA8\uB4E0
+    \uCE74\uB4DC\uB97C \uB371\uC5D0 \uC11E\uC5B4 \uB123\uC73C\uBA70, \uB0A8\uC740
+    \uC5D0\uB108\uC9C0\uB294 \uBAA8\uB450 \uC18C\uC9C4\uB429\uB2C8\uB2E4."

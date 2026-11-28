@@ -1,3 +1,5 @@
+
+using System;
 using DG.Tweening;
 using UnityEngine;
 
@@ -12,8 +14,13 @@ public class CardMoving : MonoBehaviour
     private int card_index;
     private CanvasGroup canvasGroup;
 
-
     private RectTransform graveyardTarget;
+
+    // Hover 애니메이션 완료 이벤트
+    public event Action OnHoverCompleted;
+
+    // Hover 애니메이션 완료 여부
+    public bool IsHoverCompleted { get; private set; }
 
 
     private void Awake()
@@ -57,11 +64,12 @@ public class CardMoving : MonoBehaviour
     {
         rt.DOKill();
 
+        IsHoverCompleted = false;
+
         rt.DOAnchorPos(
             new Vector2(x, y),
             time)
             .SetEase(Ease.OutCubic);
-
 
         rt.DOLocalRotate(
             new Vector3(0, 0, -angle),
@@ -74,23 +82,38 @@ public class CardMoving : MonoBehaviour
     {
         rt.DOKill();
 
+        IsHoverCompleted = false;
 
-        rt.DOAnchorPos(
-            new Vector2(x_point, y_point + moveY),
-            0.25f)
-            .SetEase(Ease.OutCubic);
+        Sequence seq = DOTween.Sequence();
 
+        seq.Join(
+            rt.DOAnchorPos(
+                new Vector2(x_point, y_point + moveY),
+                0.25f)
+            .SetEase(Ease.OutCubic)
+        );
 
-        rt.DOLocalRotate(
-            Vector3.zero,
-            0.25f)
-            .SetEase(Ease.OutCubic);
+        seq.Join(
+            rt.DOLocalRotate(
+                Vector3.zero,
+                0.25f)
+            .SetEase(Ease.OutCubic)
+        );
 
+        seq.Join(
+            rt.DOScale(
+                scale,
+                0.25f)
+            .SetEase(Ease.OutBack)
+        );
 
-        rt.DOScale(
-            scale,
-            0.25f)
-            .SetEase(Ease.OutBack);
+        // 모든 Hover 애니메이션이 끝난 시점
+        seq.OnComplete(() =>
+        {
+            IsHoverCompleted = true;
+
+            OnHoverCompleted?.Invoke();
+        });
     }
 
 
@@ -109,6 +132,8 @@ public class CardMoving : MonoBehaviour
     {
         rt.DOKill();
 
+        IsHoverCompleted = false;
+
         rt.DOAnchorPos(
             pos,
             time)
@@ -120,9 +145,9 @@ public class CardMoving : MonoBehaviour
     {
         rt.DOKill();
 
+        IsHoverCompleted = false;
 
         Sequence seq = DOTween.Sequence();
-
 
         seq.Join(
             rt.DOAnchorPos(
@@ -130,13 +155,11 @@ public class CardMoving : MonoBehaviour
                 0.25f)
             .SetEase(Ease.OutCubic));
 
-
         seq.Join(
             rt.DOLocalRotate(
                 new Vector3(0, 0, -card_angle),
                 0.25f)
             .SetEase(Ease.OutCubic));
-
 
         seq.Join(
             rt.DOScale(
@@ -150,6 +173,8 @@ public class CardMoving : MonoBehaviour
     {
         rt.DOKill();
 
+        IsHoverCompleted = false;
+
         rt.DOLocalRotate(
             Vector3.zero,
             time)
@@ -160,12 +185,16 @@ public class CardMoving : MonoBehaviour
     public void KillTween()
     {
         rt.DOKill();
+
+        IsHoverCompleted = false;
     }
 
 
     public void SetFlatRotation()
     {
         rt.DOKill();
+
+        IsHoverCompleted = false;
 
         rt.localRotation = Quaternion.identity;
     }
@@ -187,24 +216,21 @@ public class CardMoving : MonoBehaviour
             return;
         }
 
-
         rt.DOKill();
+
+        IsHoverCompleted = false;
 
         SetRaycast(false);
 
-
         Vector3 targetWorldPosition =
             graveyardTarget.position;
-
 
         Vector3 targetLocalPosition =
             rt.parent.InverseTransformPoint(
                 targetWorldPosition
             );
 
-
         Sequence seq = DOTween.Sequence();
-
 
         seq.Join(
             rt.DOAnchorPos(
@@ -213,7 +239,6 @@ public class CardMoving : MonoBehaviour
             .SetEase(Ease.InCubic)
         );
 
-
         seq.Join(
             rt.DOLocalRotate(
                 new Vector3(0, 0, 360f),
@@ -221,14 +246,12 @@ public class CardMoving : MonoBehaviour
             .SetEase(Ease.OutCubic)
         );
 
-
         seq.Join(
             rt.DOScale(
                 0f,
                 0.5f)
             .SetEase(Ease.InCubic)
         );
-
 
         seq.OnComplete(() =>
         {

@@ -1,3 +1,4 @@
+
 using System;
 using System.Collections.Generic;
 using System.Text.RegularExpressions;
@@ -5,8 +6,11 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 using UnityEngine.Localization.Settings;
+using UnityEngine.EventSystems;
 
-public class CardView : MonoBehaviour
+public class CardView : MonoBehaviour,
+    IPointerEnterHandler,
+    IPointerExitHandler
 {
     [Header("UI")]
     [SerializeField] private GameObject cost_box;
@@ -26,6 +30,11 @@ public class CardView : MonoBehaviour
     [Header("Localization")]
     [SerializeField] private string localizationTable = "UI_Text";
 
+    [Header("Info")]
+    [SerializeField] private StatConfig statConfig;
+
+    [SerializeField] private CharacterColorConfig CCC;
+
     // 현재 런타임 카드
     private CardVariable currentCard;
 
@@ -34,7 +43,10 @@ public class CardView : MonoBehaviour
 
     private Dictionary<string, Func<int, int>> valueFunctions;
 
-    [SerializeField] private CharacterColorConfig CCC;
+    // Hover 정보창
+    private CardMoving cardMoving;
+    private bool isPointerInside;
+
 
     // =========================================================
     // 초기화
@@ -43,6 +55,24 @@ public class CardView : MonoBehaviour
     private void Awake()
     {
         InitializeValueFunctions();
+
+        cardMoving = GetComponent<CardMoving>();
+    }
+
+
+    private void OnDisable()
+    {
+        isPointerInside = false;
+
+        if (cardMoving != null)
+        {
+            cardMoving.OnHoverCompleted -= HandleHoverCompleted;
+        }
+
+        if (InfoListBox.Instance != null)
+        {
+            InfoListBox.Instance.Hide();
+        }
     }
 
 
@@ -74,22 +104,18 @@ public class CardView : MonoBehaviour
         if (character == null)
             return value;
 
-        // 캐릭터 기본 공격력
         int attack =
             (int)character.statContainer.GetBaseStat(
                 CharacterBaseStatType.Attack
             );
 
-        // 힘 버프
         int strength =
             (int)character.statContainer.GetBuff(
                 CharacterBuffType.Strength
             );
 
-        // 카드 피해량
         int cardDamage = value;
 
-        // 최종 표시 데미지
         int damage =
             cardDamage
             + attack
@@ -110,7 +136,6 @@ public class CardView : MonoBehaviour
 
         string originalText = CD.card_description;
 
-        // 원본 설명이 없으면 그대로 반환
         if (string.IsNullOrEmpty(originalText))
             return originalText;
 
@@ -120,7 +145,6 @@ public class CardView : MonoBehaviour
                 originalText
             );
 
-        // 번역이 없으면 원본 SO의 설명 사용
         if (string.IsNullOrEmpty(localizedText) ||
             localizedText.Contains("No translation found"))
         {
@@ -151,7 +175,6 @@ public class CardView : MonoBehaviour
                 originalName
             );
 
-        // 번역이 없으면 원본 이름 사용
         if (string.IsNullOrEmpty(localizedName) ||
             localizedName.Contains("No translation found"))
         {
@@ -171,13 +194,6 @@ public class CardView : MonoBehaviour
         if (CD == null)
             return "";
 
-        // 예:
-        // Attack -> CardType_Attack
-        // Skill  -> CardType_Skill
-        // Power  -> CardType_Power
-        // Status -> CardType_Status
-        // Curse  -> CardType_Curse
-
         string key =
             $"CardType_{CD.cardType}";
 
@@ -187,7 +203,6 @@ public class CardView : MonoBehaviour
                 key
             );
 
-        // 번역이 없으면 기존 enum 이름 사용
         if (string.IsNullOrEmpty(localizedText) ||
             localizedText.Contains("No translation found"))
         {
@@ -210,7 +225,6 @@ public class CardView : MonoBehaviour
                 "Accuracy"
             );
 
-        // 번역이 없으면 기존 한국어 사용
         if (string.IsNullOrEmpty(localizedText) ||
             localizedText.Contains("No translation found"))
         {
@@ -228,11 +242,11 @@ public class CardView : MonoBehaviour
     public void CardInit(CardAndLevel CAL)
     {
         CardData CD = CAL.cardData;
+
         currentCard = null;
         currentCardData = CD;
 
-        card_image.sprite =
-            CD.card_image;
+        card_image.sprite = CD.card_image;
 
         card_name.text =
             GetLocalizedCardName(CD);
@@ -251,8 +265,10 @@ public class CardView : MonoBehaviour
                 GetLocalizedCardDescription(CD)
             );
 
-        card_background.color = CCC.FindClassColor(CD.characterClass);
+        card_background.color =
+            CCC.FindClassColor(CD.characterClass);
     }
+
 
     // =========================================================
     // 카드 초기화 - CardVariable
@@ -267,8 +283,7 @@ public class CardView : MonoBehaviour
 
         currentCardData = CD;
 
-        card_image.sprite =
-            CD.card_image;
+        card_image.sprite = CD.card_image;
 
         card_name.text =
             GetLocalizedCardName(CD);
@@ -284,7 +299,8 @@ public class CardView : MonoBehaviour
                 GetLocalizedCardDescription(CD)
             );
 
-        card_level.text = CV.cardLevel.ToString();
+        card_level.text =
+            CV.cardLevel.ToString();
 
         card_background.color =
             CCC.FindClassColor(CD.characterClass);
@@ -312,52 +328,28 @@ public class CardView : MonoBehaviour
     {
         CardData CD = null;
 
-        // 런타임 카드가 있으면 런타임 카드의 원본 데이터 사용
         if (currentCard != null)
         {
-            CD =
-                currentCard.original_card_info;
+            CD = currentCard.original_card_info;
         }
-        // 일반 CardData 카드
         else if (currentCardData != null)
         {
-            CD =
-                currentCardData;
+            CD = currentCardData;
         }
 
         if (CD == null)
             return;
 
-
-        // =====================================================
-        // 카드 이름
-        // =====================================================
-
         card_name.text =
             GetLocalizedCardName(CD);
 
-
-        // =====================================================
-        // 카드 타입
-        // =====================================================
-
         card_type.text =
             GetLocalizedCardType(CD);
-
-
-        // =====================================================
-        // 카드 설명
-        // =====================================================
 
         card_text.text =
             MakeBaseText(
                 GetLocalizedCardDescription(CD)
             );
-
-
-        // =====================================================
-        // 카드 비용
-        // =====================================================
 
         if (currentCard != null)
         {
@@ -380,11 +372,6 @@ public class CardView : MonoBehaviour
     {
         string result = text;
 
-
-        // =====================================================
-        // 동적 수치 치환
-        // =====================================================
-
         result = Regex.Replace(
             result,
             @"\{([A-Za-z]+)(\d+)\}",
@@ -398,26 +385,16 @@ public class CardView : MonoBehaviour
                         match.Groups[2].Value
                     );
 
-
-                // 전투 중이면 캐릭터 능력치 적용
                 if (currentCard != null &&
                     valueFunctions.TryGetValue(
                         functionName,
                         out Func<int, int> function))
                 {
-                    return function(value)
-                        .ToString();
+                    return function(value).ToString();
                 }
 
-
-                // 전투가 아니면 원본 수치
                 return value.ToString();
             });
-
-
-        // =====================================================
-        // 명중률
-        // =====================================================
 
         if (currentCard != null)
         {
@@ -435,7 +412,6 @@ public class CardView : MonoBehaviour
                             )
                     );
 
-
                 result +=
                     "\n" +
                     GetLocalizedAccuracyText() +
@@ -452,7 +428,6 @@ public class CardView : MonoBehaviour
             }
         }
 
-
         return result;
     }
 
@@ -461,8 +436,7 @@ public class CardView : MonoBehaviour
     // 런타임 카드 텍스트
     // =========================================================
 
-    public string MakeRuntimeText(
-        CharacterVariable CV)
+    public string MakeRuntimeText(CharacterVariable CV)
     {
         if (currentCard == null)
             return "";
@@ -501,6 +475,7 @@ public class CardView : MonoBehaviour
         Special.SetActive(true);
     }
 
+
     public void ShowUnplayableNoCondition(bool b = true)
     {
         UnplayableNocondition.SetActive(b);
@@ -509,44 +484,35 @@ public class CardView : MonoBehaviour
 
     public void RefreshPlayableState()
     {
-        // 카드가 없으면 사용 불가
         if (currentCard == null)
         {
             ShowUnplayable();
             return;
         }
 
-        // CardManager가 없으면 사용 불가
         if (CardManager.Instance == null)
         {
             ShowUnplayable();
             return;
         }
 
-
-        // =====================================================
-        // 1. 기본적으로 카드를 낼 수 있는가?
-        // =====================================================
-
         if (!(CardManager.Instance.CanStartCard(currentCard) == CardPossibleSort.Possible))
         {
             ShowUnplayable();
+
             switch (CardManager.Instance.CanStartCard(currentCard))
             {
                 case CardPossibleSort.NoCondition:
                     ShowUnplayableNoCondition();
                     break;
+
                 case CardPossibleSort.NoEnergy:
                     card_cost.color = Color.red;
                     break;
             }
+
             return;
         }
-
-
-        // =====================================================
-        // 2. 특수 조건을 만족하는가?
-        // =====================================================
 
         if (CardManager.Instance.CheckSpecialCondition(currentCard))
         {
@@ -554,11 +520,114 @@ public class CardView : MonoBehaviour
             return;
         }
 
-
-        // =====================================================
-        // 3. 일반 카드
-        // =====================================================
-
         ShowPlayable();
+    }
+
+
+    // =========================================================
+    // 카드 정보 표시
+    // =========================================================
+
+    private void ShowCardInfos()
+    {
+        if (currentCardData == null)
+            return;
+
+        if (currentCardData.infoDataList == null)
+            return;
+
+        if (InfoListBox.Instance == null)
+            return;
+
+        List<InfoData> infos = new List<InfoData>();
+
+        foreach (InfoData info in currentCardData.infoDataList)
+        {
+            if (info == null)
+                continue;
+
+            infos.Add(info);
+        }
+
+        if (infos.Count > 0)
+        {
+            InfoListBox.Instance.ShowInfos(
+                infos,
+                transform as RectTransform,
+                TooltipAnchor.TopRight,
+                TooltipDirection.Down,
+                new Vector2(20f, -10f)
+            );
+        }
+        else
+        {
+            InfoListBox.Instance.Hide();
+        }
+    }
+
+
+    // =========================================================
+    // Hover 애니메이션 완료
+    // =========================================================
+
+    private void HandleHoverCompleted()
+    {
+        if (!isPointerInside)
+            return;
+
+        if (cardMoving != null)
+        {
+            cardMoving.OnHoverCompleted -= HandleHoverCompleted;
+        }
+
+        ShowCardInfos();
+    }
+
+
+    // =========================================================
+    // 마우스 진입
+    // =========================================================
+
+    public void OnPointerEnter(PointerEventData eventData)
+    {
+        isPointerInside = true;
+
+        if (cardMoving == null)
+            cardMoving = GetComponent<CardMoving>();
+
+        if (cardMoving == null)
+        {
+            ShowCardInfos();
+            return;
+        }
+
+        if (cardMoving.IsHoverCompleted)
+        {
+            ShowCardInfos();
+            return;
+        }
+
+        cardMoving.OnHoverCompleted -= HandleHoverCompleted;
+        cardMoving.OnHoverCompleted += HandleHoverCompleted;
+    }
+
+
+    // =========================================================
+    // 마우스 이탈
+    // =========================================================
+
+    public void OnPointerExit(PointerEventData eventData)
+    {
+        isPointerInside = false;
+
+        if (cardMoving != null)
+        {
+            cardMoving.OnHoverCompleted -= HandleHoverCompleted;
+        }
+
+        if (InfoListBox.Instance != null)
+        {
+            InfoListBox.Instance.Hide();
+        }
     }
 }

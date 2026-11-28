@@ -137,7 +137,32 @@ public class BattleCharacterManager : MonoBehaviour
         {
             character.statContainer.AddBuff(CharacterBuffType.Acceleration, 500);
         }
+
+        if (data.player_character_info.initBuffList != null)
+        {
+            foreach (CharacterBuffValue buff in data.player_character_info.initBuffList)
+            {
+                if (buff == null)
+                    continue;
+
+                if (buff.value == 0)
+                    continue;
+
+                character.AddBuff(
+                    buff.type,
+                    buff.value
+                );
+
+                Debug.Log(
+                    $"[적 초기 버프] " +
+                    $"{buff.type} +{buff.value}"
+                );
+            }
+        }
+
         return character;
+
+
     }
 
     // =====================================================

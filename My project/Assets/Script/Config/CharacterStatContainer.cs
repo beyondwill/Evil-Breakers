@@ -21,11 +21,12 @@ public class CharacterRuntimeStatValue
 }
 
 
+// 캐릭터 버프 밸류
 [Serializable]
 public class CharacterBuffValue
 {
-    public CharacterBuffType type;
-    public float value;
+    public CharacterBuffType type;          // 캐릭터 버프 타입
+    public float value;                     // 밸류값
 }
 
 #endregion

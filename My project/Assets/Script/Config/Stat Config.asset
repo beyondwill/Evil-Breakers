@@ -37,6 +37,10 @@ MonoBehaviour:
     statName: "\uC800\uC8FC \uC800\uD56D"
   - type: 11
     statName: "\uAC10\uC5FC \uC800\uD56D"
+  - type: 12
+    statName: DEF
+  - type: 13
+    statName: Dodge
   runtimeStatSortList:
   - type: 0
     statName: "\uD604\uC7AC \uC0DD\uBA85\uB825"
@@ -45,24 +49,7 @@ MonoBehaviour:
   - type: 2
     statName: "\uD604\uC7AC \uBC29\uC5B4\uB3C4"
   buffList:
-  - type: 0
-    buffName: "\uD798"
-    buffIcon: {fileID: 21300000, guid: 62c2b42ecf0acfe41bb3abf94b7a6639, type: 3}
-  - type: 1
-    buffName: "\uBC29\uC5B4\uB3C4"
-    buffIcon: {fileID: 21300000, guid: be60ef42f8c4e89418d547ab6ae38554, type: 3}
-  - type: 2
-    buffName: "\uBF51\uAE30"
-    buffIcon: {fileID: 21300000, guid: 2a0cd6d97c50a634c891fceff1ec7baa, type: 3}
-  - type: 3
-    buffName: "\uBE57\uB098\uAC10"
-    buffIcon: {fileID: 21300000, guid: 2e583bebfa245a84b8cd4107930d05c0, type: 3}
-  - type: 4
-    buffName: Stun
-    buffIcon: {fileID: 21300000, guid: 9a615120ad1338f49933169afc4d201c, type: 3}
-  - type: 5
-    buffName: Acceleration
-    buffIcon: {fileID: 21300000, guid: 17df6e2e63c960c4caf9d460173722b2, type: 3}
-  - type: 6
-    buffName: Toughness
-    buffIcon: {fileID: 21300000, guid: 91af5550e944a844d8eea1e7f42adf89, type: 3}
+  - {fileID: 11400000, guid: a42e4f309bf140d46a3cb54de8250d03, type: 2}
+  - {fileID: 11400000, guid: 7c0bba68d096ce94fb7484313add8371, type: 2}
+  - {fileID: 11400000, guid: 1fd1bf3cfd4ca024898a51a72fe60f06, type: 2}
+  - {fileID: 11400000, guid: a321140fd769eeb41bc7fb4d1e0ff5c8, type: 2}

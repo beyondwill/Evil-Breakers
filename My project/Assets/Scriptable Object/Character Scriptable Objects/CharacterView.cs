@@ -1,11 +1,12 @@
 ﻿using DG.Tweening;
+using Spine.Unity;
 using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
-using Spine.Unity;
+using static UnityEditor.PlayerSettings;
 
 
 [System.Serializable]
@@ -150,28 +151,37 @@ public class CharacterView :
     // Pointer Enter
     // =====================================================
 
-    public void OnPointerEnter(
-        PointerEventData eventData)
+    public void OnPointerEnter(PointerEventData eventData)
     {
         if (characterVariable == null)
             return;
 
-
         if (characterVariable.is_dead)
             return;
-
 
         SetLShapeColor(true);
 
         ShowName(true);
 
+        // 버프 정보 표시
+        if (InfoListBox.Instance != null &&
+            characterVariable.statContainer != null)
+        {
+            InfoListBox.Instance.ShowBuffInfos(
+                characterVariable.statContainer.buffList,
+                buffUI.GetStatConfig(),
+                image_rect,
+                TooltipAnchor.BottomRight,
+                TooltipDirection.Up,
+                new Vector2(20f, 10f)
+            );
+        }
 
         if (CardDragController.Instance != null &&
             CardDragController.Instance.IsDragging &&
             CardDragController.Instance.IsTargetCard())
         {
-            CardDragController.Instance.SetTarget(
-                characterVariable);
+            CardDragController.Instance.SetTarget(characterVariable);
         }
     }
 
@@ -180,13 +190,14 @@ public class CharacterView :
     // Pointer Exit
     // =====================================================
 
-    public void OnPointerExit(
-        PointerEventData eventData)
+    public void OnPointerExit(PointerEventData eventData)
     {
         SetLShapeColor(false);
 
         ShowName(false);
 
+        if (InfoListBox.Instance != null)
+            InfoListBox.Instance.Hide();
 
         if (CardDragController.Instance != null &&
             CardDragController.Instance.IsDragging &&

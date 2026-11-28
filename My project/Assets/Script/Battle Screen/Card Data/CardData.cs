@@ -143,6 +143,8 @@ public class CardData : DataEntity
     public bool useAccuracy = false;                    // 정확도 사용 여부
     public float accuracy = 0f;                         // 정확도
 
+    public List<InfoData> infoDataList;
+
     [TextArea]
     public string card_description;
 

@@ -128,4 +128,7 @@ public class PassiveSkillData : DataEntity
 
     // 카드와 동일한 효과 시스템 사용
     public List<CardEffectEntry> effects = new();
+
+    public List<SkillEntry> startingEffects = new();
+    public List<SkillEntry> vanishingEffects = new();
 }

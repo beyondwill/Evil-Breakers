@@ -17,7 +17,7 @@
             "level": 1
           },
           {
-            "cardData": "명상",
+            "cardData": "머리깨기",
             "level": 2
           },
           {
@@ -161,23 +161,23 @@
         "relicInfoList": [],
         "player_character_deck": [
           {
-            "cardData": "머리깨기",
+            "cardData": "명상",
             "level": 1
           },
           {
-            "cardData": "명상",
+            "cardData": "머리깨기",
             "level": 2
           },
           {
-            "cardData": "명상",
+            "cardData": "머리깨기",
             "level": 3
           },
           {
-            "cardData": "명상",
+            "cardData": "머리깨기",
             "level": 4
           },
           {
-            "cardData": "명상",
+            "cardData": "머리깨기",
             "level": 5
           }
         ],
@@ -185,6 +185,8 @@
       }
     ],
     "enemyCharacterList": [
+      "ShadowMan",
+      "ShadowMan",
       "ShadowMan",
       "ShadowMan"
     ],

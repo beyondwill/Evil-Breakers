@@ -25,6 +25,8 @@ MonoBehaviour:
   sell_card_cost: 150
   useAccuracy: 1
   accuracy: 100
+  infoDataList:
+  - {fileID: 11400000, guid: 7c0bba68d096ce94fb7484313add8371, type: 2}
   card_description: "3\uD134 \uB3D9\uC548 \uACF5\uACA9\uB825\uC744 2\uB9CC\uD07C
     \uC5BB\uC2B5\uB2C8\uB2E4."
   useConditions:

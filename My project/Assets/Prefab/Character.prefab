@@ -1195,6 +1195,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   buffIconHLG: {fileID: 6718365892516321841}
   buffIconPrefab: {fileID: 3977668912685412884, guid: df2fec8c79e9d574dbf711d7095f8edb, type: 3}
+  statConfig: {fileID: 11400000, guid: 976099bb4a43e6b4a8ee5f57c6abf299, type: 2}
 --- !u!1 &4827408905720337544
 GameObject:
   m_ObjectHideFlags: 0

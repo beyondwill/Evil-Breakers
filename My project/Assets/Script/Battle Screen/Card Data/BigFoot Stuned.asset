@@ -39,3 +39,5 @@ MonoBehaviour:
     dataEntity: {fileID: 0}
     condition: {fileID: 0}
     AccuracyReset: 0
+  startingEffects: []
+  vanishingEffects: []
