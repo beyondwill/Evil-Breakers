@@ -194,15 +194,15 @@ public class InventoryManager : MonoBehaviour
 
             case InventoryCategory.Weapon:
                 return item.itemType == ItemType.Equipment
-                    && item.equipmentType == EquipmentType.Weapon;
+                    && ((EquipmentInfo)item).equipmentType == EquipmentType.Weapon;
 
             case InventoryCategory.Armor:
                 return item.itemType == ItemType.Equipment
-                    && item.equipmentType == EquipmentType.Armor;
+                    && ((EquipmentInfo)item).equipmentType == EquipmentType.Armor;
 
             case InventoryCategory.Accessory:
                 return item.itemType == ItemType.Equipment
-                    && item.equipmentType == EquipmentType.Accessory;
+                    && ((EquipmentInfo)item).equipmentType == EquipmentType.Accessory;
 
             case InventoryCategory.Relic:
                 return item.itemType == ItemType.Relic;

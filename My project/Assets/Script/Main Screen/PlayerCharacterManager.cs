@@ -75,9 +75,9 @@ public class PlayerCharacterManager : MonoBehaviour
     // =========================================================
     // 현재 선택한 슬롯
     //
-    // 0 = 무기 업그레이드
-    // 1 = 방어구 업그레이드
-    // 2 이상 = 장비 장착 슬롯
+    // 0 = 무기 슬롯 (장착 및 업그레이드)
+    // 1 = 방어구 슬롯 (장착 및 업그레이드)
+    // 2 이상 = 장신구 슬롯 (장착)
     // =========================================================
 
     private int selectedEquipmentSlot = -1;
@@ -200,29 +200,24 @@ public class PlayerCharacterManager : MonoBehaviour
     // 장비 버튼 초기화
     // =========================================================
 
+
     private void InitEquipmentButton()
     {
-        for (int i = 0;
-             i < equipment_button_list.Count;
-             i++)
+        for (int i = 0; i < equipment_button_list.Count; i++)
         {
             int index = i;
 
+            equipment_button_list[i].ActionAdd(() =>
+            {
+                // 슬롯 선택 및 인벤토리 갱신
+                SelectEquipmentSlot(index);
 
-            equipment_button_list[i]
-                .ActionAdd(() =>
-                {
-                    SelectEquipmentSlot(index);
-                });
-
-
-            equipment_button_list[i]
-                .ActionAdd(() =>
-                {
-                    ShowEquipmentInfo(index);
-                });
+                // 장착된 장비의 상세 정보 표시
+                ShowEquipmentInfo(index);
+            });
         }
     }
+
 
 
     // =========================================================
@@ -403,16 +398,20 @@ public class PlayerCharacterManager : MonoBehaviour
 
             float value =
                 PCD.player_character_info
-                    .GetStatValue(
-                        type,
-                        currentLevel);
+                    .GetStatValue(type, currentLevel);
 
+            // 카드 뽑기 개수는 0이어도 표시
+            bool isCardDraw =
+                stat.statName == "카드 뽑기 개수";
+
+            // 값이 0이고 카드 뽑기 개수가 아니면 표시하지 않음
+            if (value == 0f || isCardDraw)
+                continue;
 
             ShowCharacterInfo SCI =
                 Instantiate(
                     showCharacterInfoPrefab,
                     current_character_info);
-
 
             SCI.ShowInfo(
                 stat.statName,
@@ -547,17 +546,21 @@ public class PlayerCharacterManager : MonoBehaviour
 
 
             float value =
-                PCD.player_character_info
-                    .GetStatValue(
-                        type,
-                        nextLevel);
+            PCD.player_character_info
+                .GetStatValue(type, nextLevel);
 
+            // 카드 뽑기 개수는 0이어도 표시
+            bool isCardDraw =
+                stat.statName == "카드 뽑기 개수";
+
+            // 값이 0이고 카드 뽑기 개수가 아니면 표시하지 않음
+            if (value == 0f || isCardDraw)
+                continue;
 
             ShowCharacterInfo SCI =
                 Instantiate(
                     showCharacterInfoPrefab,
                     next_level_character_info);
-
 
             SCI.ShowInfo(
                 stat.statName,
@@ -639,97 +642,63 @@ public class PlayerCharacterManager : MonoBehaviour
     // 슬롯 선택
     // =========================================================
 
-    private void SelectEquipmentSlot(
-        int slot,
-        bool pickup = true)
+
+
+    private void SelectEquipmentSlot(int slot, bool pickup = true)
     {
         if (currentCharacter == null)
             return;
-
 
         if (slot < 0 ||
             slot >= currentCharacter.player_equipment_list.Count)
             return;
 
+        EquipmentInfo currentEquipment =
+            currentCharacter.player_equipment_list[slot].equipment_info;
 
-        // 같은 슬롯 재클릭
+        // 같은 슬롯을 다시 눌렀고 장비가 장착되어 있을 때만 해제
         if (selectedEquipmentSlot == slot &&
-            pickup)
+            pickup &&
+            currentEquipment != null)
         {
-            // 2번 이상만 장비 해제
-            if (slot >= 2)
-            {
-                EquipmentInfo equipment =
-                    currentCharacter
-                        .player_equipment_list[slot]
-                        .equipment_info;
-
-
-                if (equipment != null)
-                {
-                    UnequipEquipment(slot);
-                }
-            }
-
-
+            UnequipEquipment(slot);
             return;
         }
 
-
         selectedEquipmentSlot = slot;
-
 
         equipment_window.SetActive(true);
 
+        equipments.SetActive(true);
 
-        // =====================================================
-        // 0~1번
-        // → 업그레이드
-        // =====================================================
+        equipment_info_window.SetActive(true);
 
-        if (slot <= 1)
-        {
-            equipments.SetActive(false);
+        // 무기 / 방어구 / 장신구 모두 인벤토리 표시
+        upgrades.SetActive(false);
+        HideNextUpgradeEquipment();
 
-            upgrades.SetActive(true);
-
-            equipment_info_window.SetActive(false);
-
-
-            ShowUpgradeInfo(slot);
-        }
-
-
-        // =====================================================
-        // 2번 이상
-        // → 장비
-        // =====================================================
-
-        else
-        {
-            upgrades.SetActive(false);
-
-            equipments.SetActive(true);
-
-            equipment_info_window.SetActive(true);
-
-
-            ShowEquipmentList();
-
-
-            if (upgradeButton != null)
-            {
-                upgradeButton.interactable = false;
-            }
-
-
-            HideWrongText();
-        }
-
+        // 선택한 슬롯에 맞는 장비 목록 갱신
+        ShowEquipmentList();
 
         ShowEquippedEquipment();
     }
 
+
+
+    // 선택한 슬롯에 장착할 수 있는 장비 종류
+    private EquipmentType GetEquipmentTypeForSlot(int slot)
+    {
+        if (slot == 0)
+            return EquipmentType.Weapon;
+
+        if (slot == 1)
+            return EquipmentType.Armor;
+
+        if (slot >= 2)
+            return EquipmentType.Accessory;
+
+        return EquipmentType.None;
+    }
 
     // =========================================================
     // 업그레이드 정보 표시
@@ -1321,19 +1290,18 @@ public class PlayerCharacterManager : MonoBehaviour
 
     private void UnequipEquipment(int slot)
     {
-        if (slot <= 1)
+        if (currentCharacter == null)
             return;
 
+        if (slot < 0 ||
+            slot >= currentCharacter.player_equipment_list.Count)
+            return;
 
         EquipmentInfo equipment =
-            currentCharacter
-                .player_equipment_list[slot]
-                .equipment_info;
-
+            currentCharacter.player_equipment_list[slot].equipment_info;
 
         if (equipment == null)
             return;
-
 
         DataManager.Instance
             .GetAllData
@@ -1341,23 +1309,19 @@ public class PlayerCharacterManager : MonoBehaviour
             .equipmentInfoList
             .Add(equipment);
 
-
         currentCharacter
             .player_equipment_list[slot]
             .equipment_info = null;
 
-
         SaveCharacterEquipment();
-
-
         RefreshCharacterStats();
-
-
         ShowEquippedEquipment();
-
         ShowEquipmentList();
-    }
 
+        // 무기 / 방어구를 해제했다면 업그레이드 정보도 갱신한다.
+        if (slot <= 1)
+            ShowUpgradeInfo(slot);
+    }
 
     // =========================================================
     // 보유 장비 목록
@@ -1365,38 +1329,41 @@ public class PlayerCharacterManager : MonoBehaviour
 
     private void ShowEquipmentList()
     {
-        foreach (Transform child
-                 in equipmentContent.transform)
-        {
+        foreach (Transform child in equipmentContent.transform)
             Destroy(child.gameObject);
-        }
 
-
-        List<EquipmentInfo> equipmentList =
+        List<EquipmentInfo> allEquipmentList =
             DataManager.Instance
                 .GetAllData
                 .main_data
                 .equipmentInfoList;
 
+        // 선택한 슬롯 종류에 맞는 장비만 표시한다.
+        List<EquipmentInfo> equipmentList = new List<EquipmentInfo>();
+        EquipmentType filterType = GetEquipmentTypeForSlot(selectedEquipmentSlot);
+
+        foreach (EquipmentInfo equipment in allEquipmentList)
+        {
+            if (equipment == null)
+                continue;
+
+            // 아직 슬롯을 선택하지 않은 초기 상태에서는 전체 목록을 표시한다.
+            if (filterType == EquipmentType.None ||
+                equipment.equipmentType == filterType)
+            {
+                equipmentList.Add(equipment);
+            }
+        }
 
         int totalSlotCount = 12;
 
-
         if (equipmentList.Count > totalSlotCount)
         {
-            int extraCount =
-                equipmentList.Count -
-                totalSlotCount;
-
-
-            totalSlotCount +=
-                Mathf.CeilToInt(
-                    extraCount / 3f) * 3;
+            int extraCount = equipmentList.Count - totalSlotCount;
+            totalSlotCount += Mathf.CeilToInt(extraCount / 3f) * 3;
         }
 
-
-        foreach (EquipmentInfo equipment
-                 in equipmentList)
+        foreach (EquipmentInfo equipment in equipmentList)
         {
             GameObject obj =
                 Instantiate(
@@ -1404,51 +1371,30 @@ public class PlayerCharacterManager : MonoBehaviour
                     equipmentContent.transform,
                     false);
 
-
-            IconButton icon =
-                obj.GetComponent<IconButton>();
-
+            IconButton icon = obj.GetComponent<IconButton>();
 
             if (equipment.icon != null)
-            {
                 icon.SetImage(equipment.icon);
-            }
             else
-            {
                 icon.SetEmpty();
-            }
-
 
             ItemTooltipTrigger tooltip =
                 obj.GetComponent<ItemTooltipTrigger>();
 
-
             if (tooltip != null)
-            {
                 tooltip.SetItem(equipment);
-            }
 
-
-            EquipmentInfo capturedEquipment =
-                equipment;
-
+            EquipmentInfo capturedEquipment = equipment;
 
             icon.ActionAdd(() =>
             {
-                EquipEquipment(
-                    capturedEquipment);
+                EquipEquipment(capturedEquipment);
             });
         }
 
+        int emptyCount = totalSlotCount - equipmentList.Count;
 
-        int emptyCount =
-            totalSlotCount -
-            equipmentList.Count;
-
-
-        for (int i = 0;
-             i < emptyCount;
-             i++)
+        for (int i = 0; i < emptyCount; i++)
         {
             GameObject obj =
                 Instantiate(
@@ -1456,27 +1402,17 @@ public class PlayerCharacterManager : MonoBehaviour
                     equipmentContent.transform,
                     false);
 
-
-            IconButton icon =
-                obj.GetComponent<IconButton>();
-
-
+            IconButton icon = obj.GetComponent<IconButton>();
             icon.SetEmpty();
-
             icon.ToggleButtonActive(false);
-
 
             ItemTooltipTrigger tooltip =
                 obj.GetComponent<ItemTooltipTrigger>();
 
-
             if (tooltip != null)
-            {
                 tooltip.SetItem(null);
-            }
         }
     }
-
 
     // =========================================================
     // 장비 장착 / 교체
@@ -1485,32 +1421,29 @@ public class PlayerCharacterManager : MonoBehaviour
     private void EquipEquipment(
         EquipmentInfo equipment)
     {
-        if (currentCharacter == null)
+        if (currentCharacter == null || equipment == null)
             return;
 
-
-        if (selectedEquipmentSlot == -1)
+        if (selectedEquipmentSlot < 0 ||
+            selectedEquipmentSlot >= currentCharacter.player_equipment_list.Count)
             return;
 
+        // 슬롯 종류와 장비 종류가 다르면 장착할 수 없다.
+        EquipmentType requiredType =
+            GetEquipmentTypeForSlot(selectedEquipmentSlot);
 
-        if (selectedEquipmentSlot <= 1)
+        if (equipment.equipmentType != requiredType)
             return;
-
-
-        if (selectedEquipmentSlot >=
-            currentCharacter.player_equipment_list.Count)
-        {
-            return;
-        }
-
 
         EquipmentInfo oldEquipment =
             currentCharacter
-                .player_equipment_list[
-                    selectedEquipmentSlot]
+                .player_equipment_list[selectedEquipmentSlot]
                 .equipment_info;
 
+        if (oldEquipment == equipment)
+            return;
 
+        // 기존 장비를 인벤토리로 반환한다.
         if (oldEquipment != null)
         {
             DataManager.Instance
@@ -1520,32 +1453,26 @@ public class PlayerCharacterManager : MonoBehaviour
                 .Add(oldEquipment);
         }
 
-
+        // 새 장비를 인벤토리에서 제거한다.
         DataManager.Instance
             .GetAllData
             .main_data
             .equipmentInfoList
             .Remove(equipment);
 
-
         currentCharacter
-            .player_equipment_list[
-                selectedEquipmentSlot]
-            .equipment_info =
-                equipment;
-
+            .player_equipment_list[selectedEquipmentSlot]
+            .equipment_info = equipment;
 
         SaveCharacterEquipment();
-
-
         RefreshCharacterStats();
-
-
         ShowEquippedEquipment();
-
         ShowEquipmentList();
-    }
 
+        // 무기 / 방어구는 장착한 장비 기준으로 업그레이드 정보를 다시 계산한다.
+        if (selectedEquipmentSlot <= 1)
+            ShowUpgradeInfo(selectedEquipmentSlot);
+    }
 
     // =========================================================
     // 캐릭터 스탯 UI 전체 갱신

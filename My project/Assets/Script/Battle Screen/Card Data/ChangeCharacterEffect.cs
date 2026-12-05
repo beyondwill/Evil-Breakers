@@ -46,7 +46,7 @@ public class ChangeCharacterEffect : CardEffect
         // 기존 패시브 제거
         // =====================================================
 
-        caster.passiveSkillList.Clear();
+        //caster.passiveSkillList.Clear();
 
 
         // =====================================================
@@ -79,10 +79,10 @@ public class ChangeCharacterEffect : CardEffect
 
         if (newCharacterInfo.passiveSkillList != null)
         {
-            caster.passiveSkillList =
-                new List<PassiveSkillData>(
-                    newCharacterInfo.passiveSkillList
-                );
+            //caster.passiveSkillList =
+            //    new List<PassiveSkillData>(
+            //        newCharacterInfo.passiveSkillList
+            //    );
         }
 
 

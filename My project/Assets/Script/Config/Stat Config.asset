@@ -38,9 +38,9 @@ MonoBehaviour:
   - type: 11
     statName: "\uAC10\uC5FC \uC800\uD56D"
   - type: 12
-    statName: DEF
+    statName: "\uBC29\uC5B4\uB825"
   - type: 13
-    statName: Dodge
+    statName: "\uD68C\uD53C"
   runtimeStatSortList:
   - type: 0
     statName: "\uD604\uC7AC \uC0DD\uBA85\uB825"
@@ -53,3 +53,4 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 7c0bba68d096ce94fb7484313add8371, type: 2}
   - {fileID: 11400000, guid: 1fd1bf3cfd4ca024898a51a72fe60f06, type: 2}
   - {fileID: 11400000, guid: a321140fd769eeb41bc7fb4d1e0ff5c8, type: 2}
+  - {fileID: 11400000, guid: fda43923ca8017341a92c1f13f823df1, type: 2}

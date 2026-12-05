@@ -10,6 +10,6 @@ public class GetPassiveEffect : CardEffect
         CardEffectEntry entry,
         CardData card)
     {
-        caster.passiveSkillList.Add((PassiveSkillData)entry.dataEntity);
+        //caster.passiveSkillList.Add((PassiveSkillData)entry.dataEntity);
     }
 }

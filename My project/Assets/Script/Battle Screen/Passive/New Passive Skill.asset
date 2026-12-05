@@ -18,10 +18,11 @@ MonoBehaviour:
   skill_image: {fileID: 0}
   triggerType: 0
   isOneTime: 0
-  conditionList:
+  activeConditionList: []
+  stackReduceconditionList:
   - conditionType: 0
-    compareType: 1
-    value: 200
+    compareType: 0
+    value: 0
   effects:
   - time: 0
     visual: {fileID: 11400000, guid: 21a197e8d9dc4e342970c5593df90a57, type: 2}
@@ -35,4 +36,5 @@ MonoBehaviour:
   - visual: {fileID: 0}
     effect: {fileID: 0}
     intValue: 0
+    target: 0
   vanishingEffects: []

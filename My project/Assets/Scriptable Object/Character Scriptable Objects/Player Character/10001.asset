@@ -152,9 +152,7 @@ MonoBehaviour:
   - situation: 9
     dialogue:
     - "\uC2EC\uC2EC\uD588\uB294\uB370 \uC5B4\uB514 \uB364\uBCBC\uBCF4\uB77C\uACE0!"
-  initBuffList:
-  - type: 6
-    value: 1
+  initBuffList: []
   weaponItemDataList:
   - {fileID: 11400000, guid: f0f6d46a6eabd4d4e83a7f339829a48c, type: 2}
   - {fileID: 11400000, guid: ca4c07a18aca4b741800e036898dd0af, type: 2}

@@ -29,8 +29,6 @@ public class ItemData : DataEntity
 
     public ItemType itemType;
 
-    public EquipmentType equipmentType;
-
     public ItemRarity itemRarity;
 
     public int maxStack = 1;

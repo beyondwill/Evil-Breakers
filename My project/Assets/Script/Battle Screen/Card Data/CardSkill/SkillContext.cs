@@ -1,23 +1,45 @@
+
 using System.Collections.Generic;
 
 public class SkillContext
 {
-    // 필요한 내용
-    public CharacterVariable Caster;                        // 시전자
-    public CharacterVariable Target;                        // 마우스로 직접 고른 타겟
-    public List<CharacterVariable> RandomChoosedTargets;    // 무작위로 선발된 타겟들
-    public SkillEntry Entry;                                // 스킬 엔트리
+    public CharacterVariable Caster;
+    public CharacterVariable Target;
+    public List<CharacterVariable> RandomChoosedTargets;
+    public SkillEntry Entry;
+    public CardData Card;
 
-    // 초기화
+    // 패시브 정보
+    public PassiveSkill Passive;
+
     public SkillContext(
         CharacterVariable caster,
         CharacterVariable target,
         List<CharacterVariable> randomChoosedTargets,
-        SkillEntry entry)
+        SkillEntry entry,
+        CardData card)
     {
         Caster = caster;
         Target = target;
         RandomChoosedTargets = randomChoosedTargets;
         Entry = entry;
+        Card = card;
+        Passive = null;
+    }
+
+    // 패시브 실행용 생성자
+    public SkillContext(
+        CharacterVariable caster,
+        CharacterVariable target,
+        List<CharacterVariable> randomChoosedTargets,
+        SkillEntry entry,
+        PassiveSkill passive)
+    {
+        Caster = caster;
+        Target = target;
+        RandomChoosedTargets = randomChoosedTargets;
+        Entry = entry;
+        Card = null;
+        Passive = passive;
     }
 }

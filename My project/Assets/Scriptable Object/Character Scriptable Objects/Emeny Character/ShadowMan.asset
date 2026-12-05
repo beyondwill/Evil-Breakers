@@ -60,7 +60,6 @@ MonoBehaviour:
     dialogue: []
   - situation: 8
     dialogue: []
+  initBuffList: []
   enemy_card_info_list:
   - {fileID: 11400000, guid: c8cf30124fff1d1448b8feb8d306cc51, type: 2}
-  - {fileID: 11400000, guid: bd6686ff1aeae464b861e6a7c9520aaa, type: 2}
-  initBuffList: []

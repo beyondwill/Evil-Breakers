@@ -1,5 +1,5 @@
 {
-  "current_state": 3,
+  "current_state": 1,
   "main_data": {
     "player_character_data_list": [
       {
@@ -13,27 +13,180 @@
         "relicInfoList": [],
         "player_character_deck": [
           {
-            "cardData": "머리깨기",
+            "cardData": "주먹 내지르기",
             "level": 1
           },
           {
-            "cardData": "머리깨기",
-            "level": 2
+            "cardData": "주먹 내지르기",
+            "level": 1
           },
           {
-            "cardData": "명상",
-            "level": 3
+            "cardData": "주먹 내지르기",
+            "level": 1
           },
           {
-            "cardData": "명상",
-            "level": 4
+            "cardData": "주먹 내지르기",
+            "level": 1
           },
           {
-            "cardData": "명상",
-            "level": 5
+            "cardData": "주먹 내지르기",
+            "level": 1
+          },
+          {
+            "cardData": "주먹 내지르기",
+            "level": 1
           }
         ],
-        "player_equipment_list": []
+        "player_equipment_list": [
+          {
+            "equipment_type": 1,
+            "equipment_info": "equpiment001"
+          },
+          {
+            "equipment_type": 2,
+            "equipment_info": "equpiment검은후드티"
+          },
+          {
+            "equipment_type": 3,
+            "equipment_info": "equpiment은반지"
+          },
+          {
+            "equipment_type": 3,
+            "equipment_info": "equpiment은반지"
+          }
+        ]
+      },
+      {
+        "player_character_info": "10002",
+        "player_character_level": 0,
+        "current_health": 200,
+        "current_stress": 0,
+        "current_weapon_level": 0,
+        "current_armor_level": 0,
+        "current_exp": 0,
+        "relicInfoList": [],
+        "player_character_deck": [
+          {
+            "cardData": "주먹 내지르기",
+            "level": 1
+          },
+          {
+            "cardData": "주먹 내지르기",
+            "level": 1
+          },
+          {
+            "cardData": "주먹 내지르기",
+            "level": 1
+          },
+          {
+            "cardData": "주먹 내지르기",
+            "level": 1
+          },
+          {
+            "cardData": "주먹 내지르기",
+            "level": 1
+          },
+          {
+            "cardData": "주먹 내지르기",
+            "level": 1
+          },
+          {
+            "cardData": "주먹 내지르기",
+            "level": 1
+          },
+          {
+            "cardData": "주먹 내지르기",
+            "level": 1
+          },
+          {
+            "cardData": "주먹 내지르기",
+            "level": 1
+          }
+        ],
+        "player_equipment_list": [
+          {
+            "equipment_type": 1,
+            "equipment_info": "equpiment001"
+          },
+          {
+            "equipment_type": 2,
+            "equipment_info": "equpiment검은후드티"
+          },
+          {
+            "equipment_type": 3,
+            "equipment_info": "equpiment은반지"
+          },
+          {
+            "equipment_type": 3,
+            "equipment_info": "equpiment은반지"
+          }
+        ]
+      },
+      {
+        "player_character_info": "10003",
+        "player_character_level": 0,
+        "current_health": 200,
+        "current_stress": 0,
+        "current_weapon_level": 0,
+        "current_armor_level": 0,
+        "current_exp": 0,
+        "relicInfoList": [],
+        "player_character_deck": [
+          {
+            "cardData": "주먹 내지르기",
+            "level": 1
+          },
+          {
+            "cardData": "주먹 내지르기",
+            "level": 1
+          },
+          {
+            "cardData": "주먹 내지르기",
+            "level": 1
+          },
+          {
+            "cardData": "주먹 내지르기",
+            "level": 1
+          },
+          {
+            "cardData": "주먹 내지르기",
+            "level": 1
+          },
+          {
+            "cardData": "주먹 내지르기",
+            "level": 1
+          },
+          {
+            "cardData": "주먹 내지르기",
+            "level": 1
+          },
+          {
+            "cardData": "주먹 내지르기",
+            "level": 1
+          },
+          {
+            "cardData": "주먹 내지르기",
+            "level": 1
+          }
+        ],
+        "player_equipment_list": [
+          {
+            "equipment_type": 1,
+            "equipment_info": "equpiment001"
+          },
+          {
+            "equipment_type": 2,
+            "equipment_info": "equpiment검은후드티"
+          },
+          {
+            "equipment_type": 3,
+            "equipment_info": "equpiment은반지"
+          },
+          {
+            "equipment_type": 3,
+            "equipment_info": "equpiment은반지"
+          }
+        ]
       }
     ],
     "money": 150,
@@ -46,6 +199,22 @@
       {
         "cardData": "명상",
         "level": 1
+      },
+      {
+        "cardData": "주먹 내지르기",
+        "level": 1
+      },
+      {
+        "cardData": "주먹 내지르기",
+        "level": 1
+      },
+      {
+        "cardData": "주먹 내지르기",
+        "level": 1
+      },
+      {
+        "cardData": "주먹 내지르기",
+        "level": 1
       }
     ],
     "inventoryItemList": [
@@ -55,7 +224,14 @@
         "IsEmpty": false
       }
     ],
-    "equipmentInfoList": [],
+    "equipmentInfoList": [
+      "equpiment도복",
+      "equpiment001",
+      "equpiment흰색운동화",
+      "equpiment002",
+      "equpiment도복",
+      "equpiment금 반지"
+    ],
     "mapDataList": [
       {
         "hexMapDataSO": "MapData_Normal",
@@ -71,10 +247,10 @@
       {
         "hexMapDataSO": "MapData_Hard",
         "current_point": {
-          "x": 1,
-          "y": 0,
-          "magnitude": 1.0,
-          "sqrMagnitude": 1
+          "x": 5,
+          "y": 3,
+          "magnitude": 5.83095169,
+          "sqrMagnitude": 34
         },
         "missionObjectList": [
           {
@@ -148,7 +324,7 @@
   },
   "battle_data": {
     "nodeType": 2,
-    "zoneType": 1,
+    "zoneType": 0,
     "characters_in_battle_data_list": [
       {
         "player_character_info": "10001",
@@ -161,34 +337,49 @@
         "relicInfoList": [],
         "player_character_deck": [
           {
-            "cardData": "명상",
+            "cardData": "주먹 내지르기",
             "level": 1
           },
           {
-            "cardData": "머리깨기",
-            "level": 2
+            "cardData": "주먹 내지르기",
+            "level": 1
           },
           {
-            "cardData": "머리깨기",
-            "level": 3
+            "cardData": "주먹 내지르기",
+            "level": 1
           },
           {
-            "cardData": "머리깨기",
-            "level": 4
+            "cardData": "주먹 내지르기",
+            "level": 1
           },
           {
-            "cardData": "머리깨기",
-            "level": 5
+            "cardData": "주먹 내지르기",
+            "level": 1
           }
         ],
-        "player_equipment_list": []
+        "player_equipment_list": [
+          {
+            "equipment_type": 1,
+            "equipment_info": "equpiment002"
+          },
+          {
+            "equipment_type": 2,
+            "equipment_info": "equpiment검은후드티"
+          },
+          {
+            "equipment_type": 3,
+            "equipment_info": "equpiment금 반지"
+          },
+          {
+            "equipment_type": 3,
+            "equipment_info": "equpiment은반지"
+          }
+        ]
       }
     ],
     "enemyCharacterList": [
-      "ShadowMan",
-      "ShadowMan",
-      "ShadowMan",
-      "ShadowMan"
+      "Zombie",
+      "Zombie"
     ],
     "slots": [
       {
@@ -263,23 +454,23 @@
     "map_data": {
       "mapDataId": "MapData_Hard",
       "current_point": {
-        "x": 1,
-        "y": 0,
-        "magnitude": 1.0,
-        "sqrMagnitude": 1
+        "x": 5,
+        "y": 3,
+        "magnitude": 5.83095169,
+        "sqrMagnitude": 34
       },
       "nodes": [
         {
           "coord": {
-            "x": 0,
-            "y": 0,
-            "magnitude": 0.0,
-            "sqrMagnitude": 0
+            "x": 5,
+            "y": 5,
+            "magnitude": 7.071068,
+            "sqrMagnitude": 50
           },
-          "uiX": 22.04969,
-          "uiY": -14.4814272,
-          "orgX": 0.0,
-          "orgY": 0.0,
+          "uiX": 1480.48242,
+          "uiY": -1115.83325,
+          "orgX": 1428.94189,
+          "orgY": -1125.0,
           "distance": 0,
           "node_type": 1,
           "zone_type": 1,
@@ -287,701 +478,294 @@
           "isRevealed": true,
           "linkedCoords": [
             {
-              "x": 0,
-              "y": 1,
-              "magnitude": 1.0,
-              "sqrMagnitude": 1
-            },
-            {
-              "x": 1,
-              "y": 0,
-              "magnitude": 1.0,
-              "sqrMagnitude": 1
-            }
-          ]
-        },
-        {
-          "coord": {
-            "x": 0,
-            "y": 1,
-            "magnitude": 1.0,
-            "sqrMagnitude": 1
-          },
-          "uiX": 120.713562,
-          "uiY": -290.2245,
-          "orgX": 129.903809,
-          "orgY": -225.0,
-          "distance": 1,
-          "node_type": 5,
-          "zone_type": 1,
-          "isVisited": false,
-          "isRevealed": true,
-          "linkedCoords": [
-            {
-              "x": 0,
-              "y": 0,
-              "magnitude": 0.0,
-              "sqrMagnitude": 0
-            },
-            {
-              "x": 1,
-              "y": 2,
-              "magnitude": 2.236068,
-              "sqrMagnitude": 5
-            },
-            {
-              "x": 1,
-              "y": 1,
-              "magnitude": 1.41421354,
-              "sqrMagnitude": 2
-            },
-            {
-              "x": 0,
-              "y": 2,
-              "magnitude": 2.0,
-              "sqrMagnitude": 4
-            }
-          ]
-        },
-        {
-          "coord": {
-            "x": 1,
-            "y": 0,
-            "magnitude": 1.0,
-            "sqrMagnitude": 1
-          },
-          "uiX": 202.324142,
-          "uiY": -33.5522156,
-          "orgX": 259.807617,
-          "orgY": 0.0,
-          "distance": 1,
-          "node_type": 2,
-          "zone_type": 1,
-          "isVisited": true,
-          "isRevealed": true,
-          "linkedCoords": [
-            {
-              "x": 0,
-              "y": 0,
-              "magnitude": 0.0,
-              "sqrMagnitude": 0
-            },
-            {
-              "x": 2,
-              "y": 0,
-              "magnitude": 2.0,
-              "sqrMagnitude": 4
-            }
-          ]
-        },
-        {
-          "coord": {
-            "x": 1,
-            "y": 2,
-            "magnitude": 2.236068,
-            "sqrMagnitude": 5
-          },
-          "uiX": 311.417664,
-          "uiY": -403.838623,
-          "orgX": 259.807617,
-          "orgY": -450.0,
-          "distance": 2,
-          "node_type": 5,
-          "zone_type": 1,
-          "isVisited": false,
-          "isRevealed": false,
-          "linkedCoords": [
-            {
-              "x": 0,
-              "y": 1,
-              "magnitude": 1.0,
-              "sqrMagnitude": 1
-            },
-            {
-              "x": 1,
-              "y": 3,
-              "magnitude": 3.1622777,
-              "sqrMagnitude": 10
-            },
-            {
-              "x": 2,
-              "y": 2,
-              "magnitude": 2.828427,
-              "sqrMagnitude": 8
-            },
-            {
-              "x": 0,
-              "y": 3,
-              "magnitude": 3.0,
-              "sqrMagnitude": 9
-            }
-          ]
-        },
-        {
-          "coord": {
-            "x": 1,
-            "y": 1,
-            "magnitude": 1.41421354,
-            "sqrMagnitude": 2
-          },
-          "uiX": 455.7853,
-          "uiY": -247.16,
-          "orgX": 389.711426,
-          "orgY": -225.0,
-          "distance": 2,
-          "node_type": 2,
-          "zone_type": 1,
-          "isVisited": false,
-          "isRevealed": false,
-          "linkedCoords": [
-            {
-              "x": 0,
-              "y": 1,
-              "magnitude": 1.0,
-              "sqrMagnitude": 1
-            },
-            {
-              "x": 2,
-              "y": 1,
-              "magnitude": 2.236068,
-              "sqrMagnitude": 5
-            }
-          ]
-        },
-        {
-          "coord": {
-            "x": 0,
-            "y": 2,
-            "magnitude": 2.0,
-            "sqrMagnitude": 4
-          },
-          "uiX": -54.9439163,
-          "uiY": -489.257141,
-          "orgX": 0.0,
-          "orgY": -450.0,
-          "distance": 2,
-          "node_type": 0,
-          "zone_type": 1,
-          "isVisited": false,
-          "isRevealed": false,
-          "linkedCoords": [
-            {
-              "x": 0,
-              "y": 1,
-              "magnitude": 1.0,
-              "sqrMagnitude": 1
-            }
-          ]
-        },
-        {
-          "coord": {
-            "x": 2,
-            "y": 0,
-            "magnitude": 2.0,
-            "sqrMagnitude": 4
-          },
-          "uiX": 515.608765,
-          "uiY": 0.150897339,
-          "orgX": 519.615234,
-          "orgY": 0.0,
-          "distance": 2,
-          "node_type": 5,
-          "zone_type": 1,
-          "isVisited": false,
-          "isRevealed": false,
-          "linkedCoords": [
-            {
-              "x": 1,
-              "y": 0,
-              "magnitude": 1.0,
-              "sqrMagnitude": 1
-            },
-            {
-              "x": 3,
-              "y": 0,
-              "magnitude": 3.0,
-              "sqrMagnitude": 9
-            },
-            {
-              "x": 2,
-              "y": 1,
-              "magnitude": 2.236068,
-              "sqrMagnitude": 5
-            }
-          ]
-        },
-        {
-          "coord": {
-            "x": 1,
-            "y": 3,
-            "magnitude": 3.1622777,
-            "sqrMagnitude": 10
-          },
-          "uiX": 424.710175,
-          "uiY": -727.3591,
-          "orgX": 389.711426,
-          "orgY": -675.0,
-          "distance": 3,
-          "node_type": 4,
-          "zone_type": 0,
-          "isVisited": false,
-          "isRevealed": false,
-          "linkedCoords": [
-            {
-              "x": 1,
-              "y": 2,
-              "magnitude": 2.236068,
-              "sqrMagnitude": 5
-            },
-            {
-              "x": 2,
-              "y": 4,
-              "magnitude": 4.472136,
-              "sqrMagnitude": 20
-            },
-            {
-              "x": 2,
-              "y": 3,
-              "magnitude": 3.60555124,
-              "sqrMagnitude": 13
-            },
-            {
-              "x": 1,
-              "y": 4,
-              "magnitude": 4.12310553,
-              "sqrMagnitude": 17
-            }
-          ]
-        },
-        {
-          "coord": {
-            "x": 2,
-            "y": 2,
-            "magnitude": 2.828427,
-            "sqrMagnitude": 8
-          },
-          "uiX": 467.472443,
-          "uiY": -451.052979,
-          "orgX": 519.615234,
-          "orgY": -450.0,
-          "distance": 3,
-          "node_type": 2,
-          "zone_type": 1,
-          "isVisited": false,
-          "isRevealed": false,
-          "linkedCoords": [
-            {
-              "x": 1,
-              "y": 2,
-              "magnitude": 2.236068,
-              "sqrMagnitude": 5
-            },
-            {
-              "x": 3,
-              "y": 2,
-              "magnitude": 3.60555124,
-              "sqrMagnitude": 13
-            },
-            {
-              "x": 2,
-              "y": 3,
-              "magnitude": 3.60555124,
-              "sqrMagnitude": 13
-            }
-          ]
-        },
-        {
-          "coord": {
-            "x": 0,
-            "y": 3,
-            "magnitude": 3.0,
-            "sqrMagnitude": 9
-          },
-          "uiX": 139.767914,
-          "uiY": -631.9388,
-          "orgX": 129.903809,
-          "orgY": -675.0,
-          "distance": 3,
-          "node_type": 2,
-          "zone_type": 1,
-          "isVisited": false,
-          "isRevealed": false,
-          "linkedCoords": [
-            {
-              "x": 1,
-              "y": 2,
-              "magnitude": 2.236068,
-              "sqrMagnitude": 5
-            },
-            {
-              "x": 0,
-              "y": 4,
-              "magnitude": 4.0,
-              "sqrMagnitude": 16
-            }
-          ]
-        },
-        {
-          "coord": {
-            "x": 2,
-            "y": 1,
-            "magnitude": 2.236068,
-            "sqrMagnitude": 5
-          },
-          "uiX": 629.676147,
-          "uiY": -283.311249,
-          "orgX": 649.519043,
-          "orgY": -225.0,
-          "distance": 3,
-          "node_type": 0,
-          "zone_type": 1,
-          "isVisited": false,
-          "isRevealed": false,
-          "linkedCoords": [
-            {
-              "x": 1,
-              "y": 1,
-              "magnitude": 1.41421354,
-              "sqrMagnitude": 2
-            },
-            {
-              "x": 3,
-              "y": 1,
-              "magnitude": 3.1622777,
-              "sqrMagnitude": 10
-            },
-            {
-              "x": 2,
-              "y": 0,
-              "magnitude": 2.0,
-              "sqrMagnitude": 4
-            }
-          ]
-        },
-        {
-          "coord": {
-            "x": 3,
-            "y": 0,
-            "magnitude": 3.0,
-            "sqrMagnitude": 9
-          },
-          "uiX": 837.0878,
-          "uiY": 9.386607,
-          "orgX": 779.422852,
-          "orgY": 0.0,
-          "distance": 3,
-          "node_type": 2,
-          "zone_type": 1,
-          "isVisited": false,
-          "isRevealed": false,
-          "linkedCoords": [
-            {
-              "x": 2,
-              "y": 0,
-              "magnitude": 2.0,
-              "sqrMagnitude": 4
-            },
-            {
               "x": 4,
-              "y": 0,
-              "magnitude": 4.0,
-              "sqrMagnitude": 16
-            },
-            {
-              "x": 3,
-              "y": 1,
-              "magnitude": 3.1622777,
-              "sqrMagnitude": 10
-            }
-          ]
-        },
-        {
-          "coord": {
-            "x": 2,
-            "y": 4,
-            "magnitude": 4.472136,
-            "sqrMagnitude": 20
-          },
-          "uiX": 520.9507,
-          "uiY": -906.3017,
-          "orgX": 519.615234,
-          "orgY": -900.0,
-          "distance": 4,
-          "node_type": 3,
-          "zone_type": 1,
-          "isVisited": false,
-          "isRevealed": false,
-          "linkedCoords": [
-            {
-              "x": 1,
-              "y": 3,
-              "magnitude": 3.1622777,
-              "sqrMagnitude": 10
-            },
-            {
-              "x": 1,
               "y": 5,
-              "magnitude": 5.09901953,
-              "sqrMagnitude": 26
+              "magnitude": 6.40312433,
+              "sqrMagnitude": 41
             },
             {
-              "x": 2,
-              "y": 5,
-              "magnitude": 5.38516474,
-              "sqrMagnitude": 29
-            },
-            {
-              "x": 3,
+              "x": 5,
               "y": 4,
-              "magnitude": 5.0,
-              "sqrMagnitude": 25
-            }
-          ]
-        },
-        {
-          "coord": {
-            "x": 2,
-            "y": 3,
-            "magnitude": 3.60555124,
-            "sqrMagnitude": 13
-          },
-          "uiX": 650.702332,
-          "uiY": -746.3644,
-          "orgX": 649.519043,
-          "orgY": -675.0,
-          "distance": 4,
-          "node_type": 0,
-          "zone_type": 0,
-          "isVisited": false,
-          "isRevealed": false,
-          "linkedCoords": [
-            {
-              "x": 1,
-              "y": 3,
-              "magnitude": 3.1622777,
-              "sqrMagnitude": 10
-            },
-            {
-              "x": 3,
-              "y": 3,
-              "magnitude": 4.2426405,
-              "sqrMagnitude": 18
-            },
-            {
-              "x": 2,
-              "y": 2,
-              "magnitude": 2.828427,
-              "sqrMagnitude": 8
-            }
-          ]
-        },
-        {
-          "coord": {
-            "x": 1,
-            "y": 4,
-            "magnitude": 4.12310553,
-            "sqrMagnitude": 17
-          },
-          "uiX": 287.6861,
-          "uiY": -924.717346,
-          "orgX": 259.807617,
-          "orgY": -900.0,
-          "distance": 4,
-          "node_type": 3,
-          "zone_type": 1,
-          "isVisited": false,
-          "isRevealed": false,
-          "linkedCoords": [
-            {
-              "x": 1,
-              "y": 3,
-              "magnitude": 3.1622777,
-              "sqrMagnitude": 10
-            },
-            {
-              "x": 0,
-              "y": 5,
-              "magnitude": 5.0,
-              "sqrMagnitude": 25
-            },
-            {
-              "x": 1,
-              "y": 5,
-              "magnitude": 5.09901953,
-              "sqrMagnitude": 26
-            }
-          ]
-        },
-        {
-          "coord": {
-            "x": 3,
-            "y": 2,
-            "magnitude": 3.60555124,
-            "sqrMagnitude": 13
-          },
-          "uiX": 848.345947,
-          "uiY": -440.938751,
-          "orgX": 779.422852,
-          "orgY": -450.0,
-          "distance": 4,
-          "node_type": 2,
-          "zone_type": 1,
-          "isVisited": false,
-          "isRevealed": false,
-          "linkedCoords": [
-            {
-              "x": 2,
-              "y": 2,
-              "magnitude": 2.828427,
-              "sqrMagnitude": 8
-            },
-            {
-              "x": 4,
-              "y": 2,
-              "magnitude": 4.472136,
-              "sqrMagnitude": 20
-            },
-            {
-              "x": 3,
-              "y": 3,
-              "magnitude": 4.2426405,
-              "sqrMagnitude": 18
-            }
-          ]
-        },
-        {
-          "coord": {
-            "x": 0,
-            "y": 4,
-            "magnitude": 4.0,
-            "sqrMagnitude": 16
-          },
-          "uiX": 68.2233,
-          "uiY": -905.365845,
-          "orgX": 0.0,
-          "orgY": -900.0,
-          "distance": 4,
-          "node_type": 0,
-          "zone_type": 0,
-          "isVisited": false,
-          "isRevealed": false,
-          "linkedCoords": [
-            {
-              "x": 0,
-              "y": 3,
-              "magnitude": 3.0,
-              "sqrMagnitude": 9
-            },
-            {
-              "x": 0,
-              "y": 5,
-              "magnitude": 5.0,
-              "sqrMagnitude": 25
-            }
-          ]
-        },
-        {
-          "coord": {
-            "x": 3,
-            "y": 1,
-            "magnitude": 3.1622777,
-            "sqrMagnitude": 10
-          },
-          "uiX": 841.1025,
-          "uiY": -215.89827,
-          "orgX": 909.32666,
-          "orgY": -225.0,
-          "distance": 4,
-          "node_type": 5,
-          "zone_type": 0,
-          "isVisited": false,
-          "isRevealed": false,
-          "linkedCoords": [
-            {
-              "x": 2,
-              "y": 1,
-              "magnitude": 2.236068,
-              "sqrMagnitude": 5
-            },
-            {
-              "x": 4,
-              "y": 1,
-              "magnitude": 4.12310553,
-              "sqrMagnitude": 17
-            },
-            {
-              "x": 3,
-              "y": 0,
-              "magnitude": 3.0,
-              "sqrMagnitude": 9
+              "magnitude": 6.40312433,
+              "sqrMagnitude": 41
             }
           ]
         },
         {
           "coord": {
             "x": 4,
-            "y": 0,
-            "magnitude": 4.0,
-            "sqrMagnitude": 16
+            "y": 5,
+            "magnitude": 6.40312433,
+            "sqrMagnitude": 41
           },
-          "uiX": 1077.12451,
-          "uiY": -31.6189079,
+          "uiX": 1226.84216,
+          "uiY": -1145.684,
+          "orgX": 1169.13428,
+          "orgY": -1125.0,
+          "distance": 1,
+          "node_type": 5,
+          "zone_type": 0,
+          "isVisited": false,
+          "isRevealed": true,
+          "linkedCoords": [
+            {
+              "x": 5,
+              "y": 5,
+              "magnitude": 7.071068,
+              "sqrMagnitude": 50
+            },
+            {
+              "x": 4,
+              "y": 4,
+              "magnitude": 5.656854,
+              "sqrMagnitude": 32
+            },
+            {
+              "x": 3,
+              "y": 5,
+              "magnitude": 5.83095169,
+              "sqrMagnitude": 34
+            }
+          ]
+        },
+        {
+          "coord": {
+            "x": 5,
+            "y": 4,
+            "magnitude": 6.40312433,
+            "sqrMagnitude": 41
+          },
+          "uiX": 1249.42749,
+          "uiY": -940.117,
+          "orgX": 1299.03809,
+          "orgY": -900.0,
+          "distance": 1,
+          "node_type": 0,
+          "zone_type": 0,
+          "isVisited": true,
+          "isRevealed": true,
+          "linkedCoords": [
+            {
+              "x": 5,
+              "y": 5,
+              "magnitude": 7.071068,
+              "sqrMagnitude": 50
+            },
+            {
+              "x": 4,
+              "y": 3,
+              "magnitude": 5.0,
+              "sqrMagnitude": 25
+            },
+            {
+              "x": 5,
+              "y": 3,
+              "magnitude": 5.83095169,
+              "sqrMagnitude": 34
+            }
+          ]
+        },
+        {
+          "coord": {
+            "x": 4,
+            "y": 4,
+            "magnitude": 5.656854,
+            "sqrMagnitude": 32
+          },
+          "uiX": 1078.98059,
+          "uiY": -865.907043,
           "orgX": 1039.23047,
-          "orgY": 0.0,
-          "distance": 4,
+          "orgY": -900.0,
+          "distance": 2,
           "node_type": 0,
           "zone_type": 0,
           "isVisited": false,
           "isRevealed": false,
           "linkedCoords": [
             {
-              "x": 3,
-              "y": 0,
-              "magnitude": 3.0,
-              "sqrMagnitude": 9
+              "x": 4,
+              "y": 5,
+              "magnitude": 6.40312433,
+              "sqrMagnitude": 41
             },
             {
-              "x": 5,
-              "y": 0,
+              "x": 3,
+              "y": 4,
               "magnitude": 5.0,
               "sqrMagnitude": 25
+            },
+            {
+              "x": 3,
+              "y": 3,
+              "magnitude": 4.2426405,
+              "sqrMagnitude": 18
             }
           ]
         },
         {
           "coord": {
-            "x": 1,
+            "x": 3,
             "y": 5,
-            "magnitude": 5.09901953,
-            "sqrMagnitude": 26
+            "magnitude": 5.83095169,
+            "sqrMagnitude": 34
           },
-          "uiX": 415.887451,
-          "uiY": -1192.88184,
-          "orgX": 389.711426,
+          "uiX": 946.011841,
+          "uiY": -1086.085,
+          "orgX": 909.32666,
           "orgY": -1125.0,
-          "distance": 5,
+          "distance": 2,
           "node_type": 2,
-          "zone_type": 1,
+          "zone_type": 0,
           "isVisited": false,
           "isRevealed": false,
           "linkedCoords": [
             {
-              "x": 2,
-              "y": 4,
-              "magnitude": 4.472136,
-              "sqrMagnitude": 20
+              "x": 4,
+              "y": 5,
+              "magnitude": 6.40312433,
+              "sqrMagnitude": 41
             },
             {
               "x": 2,
               "y": 5,
               "magnitude": 5.38516474,
               "sqrMagnitude": 29
+            }
+          ]
+        },
+        {
+          "coord": {
+            "x": 4,
+            "y": 3,
+            "magnitude": 5.0,
+            "sqrMagnitude": 25
+          },
+          "uiX": 1220.8905,
+          "uiY": -708.952942,
+          "orgX": 1169.13428,
+          "orgY": -675.0,
+          "distance": 2,
+          "node_type": 0,
+          "zone_type": 1,
+          "isVisited": false,
+          "isRevealed": true,
+          "linkedCoords": [
+            {
+              "x": 5,
+              "y": 4,
+              "magnitude": 6.40312433,
+              "sqrMagnitude": 41
             },
             {
-              "x": 1,
+              "x": 5,
+              "y": 2,
+              "magnitude": 5.38516474,
+              "sqrMagnitude": 29
+            },
+            {
+              "x": 4,
+              "y": 2,
+              "magnitude": 4.472136,
+              "sqrMagnitude": 20
+            }
+          ]
+        },
+        {
+          "coord": {
+            "x": 5,
+            "y": 3,
+            "magnitude": 5.83095169,
+            "sqrMagnitude": 34
+          },
+          "uiX": 1457.88464,
+          "uiY": -697.333252,
+          "orgX": 1428.94189,
+          "orgY": -675.0,
+          "distance": 2,
+          "node_type": 2,
+          "zone_type": 0,
+          "isVisited": true,
+          "isRevealed": true,
+          "linkedCoords": [
+            {
+              "x": 5,
               "y": 4,
-              "magnitude": 4.12310553,
-              "sqrMagnitude": 17
+              "magnitude": 6.40312433,
+              "sqrMagnitude": 41
+            }
+          ]
+        },
+        {
+          "coord": {
+            "x": 3,
+            "y": 4,
+            "magnitude": 5.0,
+            "sqrMagnitude": 25
+          },
+          "uiX": 765.27124,
+          "uiY": -923.1148,
+          "orgX": 779.422852,
+          "orgY": -900.0,
+          "distance": 3,
+          "node_type": 2,
+          "zone_type": 0,
+          "isVisited": false,
+          "isRevealed": false,
+          "linkedCoords": [
+            {
+              "x": 4,
+              "y": 4,
+              "magnitude": 5.656854,
+              "sqrMagnitude": 32
+            },
+            {
+              "x": 2,
+              "y": 3,
+              "magnitude": 3.60555124,
+              "sqrMagnitude": 13
+            },
+            {
+              "x": 2,
+              "y": 4,
+              "magnitude": 4.472136,
+              "sqrMagnitude": 20
+            }
+          ]
+        },
+        {
+          "coord": {
+            "x": 3,
+            "y": 3,
+            "magnitude": 4.2426405,
+            "sqrMagnitude": 18
+          },
+          "uiX": 890.689758,
+          "uiY": -742.4238,
+          "orgX": 909.32666,
+          "orgY": -675.0,
+          "distance": 3,
+          "node_type": 2,
+          "zone_type": 0,
+          "isVisited": false,
+          "isRevealed": false,
+          "linkedCoords": [
+            {
+              "x": 4,
+              "y": 4,
+              "magnitude": 5.656854,
+              "sqrMagnitude": 32
+            },
+            {
+              "x": 3,
+              "y": 2,
+              "magnitude": 3.60555124,
+              "sqrMagnitude": 13
+            },
+            {
+              "x": 4,
+              "y": 2,
+              "magnitude": 4.472136,
+              "sqrMagnitude": 20
             }
           ]
         },
@@ -992,22 +776,16 @@
             "magnitude": 5.38516474,
             "sqrMagnitude": 29
           },
-          "uiX": 637.2361,
-          "uiY": -1121.52612,
+          "uiX": 683.1933,
+          "uiY": -1140.92761,
           "orgX": 649.519043,
           "orgY": -1125.0,
-          "distance": 5,
-          "node_type": 3,
+          "distance": 3,
+          "node_type": 5,
           "zone_type": 0,
           "isVisited": false,
           "isRevealed": false,
           "linkedCoords": [
-            {
-              "x": 2,
-              "y": 4,
-              "magnitude": 4.472136,
-              "sqrMagnitude": 20
-            },
             {
               "x": 3,
               "y": 5,
@@ -1019,63 +797,32 @@
               "y": 5,
               "magnitude": 5.09901953,
               "sqrMagnitude": 26
-            }
-          ]
-        },
-        {
-          "coord": {
-            "x": 3,
-            "y": 4,
-            "magnitude": 5.0,
-            "sqrMagnitude": 25
-          },
-          "uiX": 753.305542,
-          "uiY": -830.157349,
-          "orgX": 779.422852,
-          "orgY": -900.0,
-          "distance": 5,
-          "node_type": 0,
-          "zone_type": 0,
-          "isVisited": false,
-          "isRevealed": false,
-          "linkedCoords": [
+            },
             {
               "x": 2,
               "y": 4,
               "magnitude": 4.472136,
               "sqrMagnitude": 20
-            },
-            {
-              "x": 4,
-              "y": 4,
-              "magnitude": 5.656854,
-              "sqrMagnitude": 32
             }
           ]
         },
         {
           "coord": {
-            "x": 3,
-            "y": 3,
-            "magnitude": 4.2426405,
-            "sqrMagnitude": 18
+            "x": 5,
+            "y": 2,
+            "magnitude": 5.38516474,
+            "sqrMagnitude": 29
           },
-          "uiX": 838.7715,
-          "uiY": -695.9961,
-          "orgX": 909.32666,
-          "orgY": -675.0,
-          "distance": 5,
-          "node_type": 4,
+          "uiX": 1233.31616,
+          "uiY": -483.8614,
+          "orgX": 1299.03809,
+          "orgY": -450.0,
+          "distance": 3,
+          "node_type": 0,
           "zone_type": 0,
           "isVisited": false,
           "isRevealed": false,
           "linkedCoords": [
-            {
-              "x": 2,
-              "y": 3,
-              "magnitude": 3.60555124,
-              "sqrMagnitude": 13
-            },
             {
               "x": 4,
               "y": 3,
@@ -1083,41 +830,16 @@
               "sqrMagnitude": 25
             },
             {
-              "x": 3,
-              "y": 2,
-              "magnitude": 3.60555124,
-              "sqrMagnitude": 13
-            }
-          ]
-        },
-        {
-          "coord": {
-            "x": 0,
-            "y": 5,
-            "magnitude": 5.0,
-            "sqrMagnitude": 25
-          },
-          "uiX": 102.208763,
-          "uiY": -1149.42114,
-          "orgX": 129.903809,
-          "orgY": -1125.0,
-          "distance": 5,
-          "node_type": 2,
-          "zone_type": 0,
-          "isVisited": false,
-          "isRevealed": false,
-          "linkedCoords": [
-            {
-              "x": 1,
-              "y": 4,
+              "x": 4,
+              "y": 1,
               "magnitude": 4.12310553,
               "sqrMagnitude": 17
             },
             {
-              "x": 0,
-              "y": 4,
-              "magnitude": 4.0,
-              "sqrMagnitude": 16
+              "x": 5,
+              "y": 1,
+              "magnitude": 5.09901953,
+              "sqrMagnitude": 26
             }
           ]
         },
@@ -1128,11 +850,48 @@
             "magnitude": 4.472136,
             "sqrMagnitude": 20
           },
-          "uiX": 1085.18286,
-          "uiY": -460.690735,
+          "uiX": 1023.40717,
+          "uiY": -445.0786,
           "orgX": 1039.23047,
           "orgY": -450.0,
-          "distance": 5,
+          "distance": 3,
+          "node_type": 2,
+          "zone_type": 1,
+          "isVisited": false,
+          "isRevealed": false,
+          "linkedCoords": [
+            {
+              "x": 4,
+              "y": 3,
+              "magnitude": 5.0,
+              "sqrMagnitude": 25
+            },
+            {
+              "x": 3,
+              "y": 1,
+              "magnitude": 3.1622777,
+              "sqrMagnitude": 10
+            },
+            {
+              "x": 3,
+              "y": 3,
+              "magnitude": 4.2426405,
+              "sqrMagnitude": 18
+            }
+          ]
+        },
+        {
+          "coord": {
+            "x": 2,
+            "y": 3,
+            "magnitude": 3.60555124,
+            "sqrMagnitude": 13
+          },
+          "uiX": 687.810242,
+          "uiY": -616.9277,
+          "orgX": 649.519043,
+          "orgY": -675.0,
+          "distance": 4,
           "node_type": 2,
           "zone_type": 0,
           "isVisited": false,
@@ -1140,15 +899,126 @@
           "linkedCoords": [
             {
               "x": 3,
-              "y": 2,
-              "magnitude": 3.60555124,
-              "sqrMagnitude": 13
-            },
-            {
-              "x": 4,
-              "y": 3,
+              "y": 4,
               "magnitude": 5.0,
               "sqrMagnitude": 25
+            },
+            {
+              "x": 1,
+              "y": 3,
+              "magnitude": 3.1622777,
+              "sqrMagnitude": 10
+            },
+            {
+              "x": 2,
+              "y": 2,
+              "magnitude": 2.828427,
+              "sqrMagnitude": 8
+            }
+          ]
+        },
+        {
+          "coord": {
+            "x": 2,
+            "y": 4,
+            "magnitude": 4.472136,
+            "sqrMagnitude": 20
+          },
+          "uiX": 499.074341,
+          "uiY": -879.681458,
+          "orgX": 519.615234,
+          "orgY": -900.0,
+          "distance": 4,
+          "node_type": 4,
+          "zone_type": 1,
+          "isVisited": false,
+          "isRevealed": false,
+          "linkedCoords": [
+            {
+              "x": 3,
+              "y": 4,
+              "magnitude": 5.0,
+              "sqrMagnitude": 25
+            },
+            {
+              "x": 1,
+              "y": 4,
+              "magnitude": 4.12310553,
+              "sqrMagnitude": 17
+            },
+            {
+              "x": 2,
+              "y": 5,
+              "magnitude": 5.38516474,
+              "sqrMagnitude": 29
+            }
+          ]
+        },
+        {
+          "coord": {
+            "x": 3,
+            "y": 2,
+            "magnitude": 3.60555124,
+            "sqrMagnitude": 13
+          },
+          "uiX": 783.7069,
+          "uiY": -518.282349,
+          "orgX": 779.422852,
+          "orgY": -450.0,
+          "distance": 4,
+          "node_type": 0,
+          "zone_type": 0,
+          "isVisited": false,
+          "isRevealed": false,
+          "linkedCoords": [
+            {
+              "x": 3,
+              "y": 3,
+              "magnitude": 4.2426405,
+              "sqrMagnitude": 18
+            },
+            {
+              "x": 2,
+              "y": 1,
+              "magnitude": 2.236068,
+              "sqrMagnitude": 5
+            }
+          ]
+        },
+        {
+          "coord": {
+            "x": 1,
+            "y": 5,
+            "magnitude": 5.09901953,
+            "sqrMagnitude": 26
+          },
+          "uiX": 419.478333,
+          "uiY": -1175.35242,
+          "orgX": 389.711426,
+          "orgY": -1125.0,
+          "distance": 4,
+          "node_type": 0,
+          "zone_type": 0,
+          "isVisited": false,
+          "isRevealed": false,
+          "linkedCoords": [
+            {
+              "x": 2,
+              "y": 5,
+              "magnitude": 5.38516474,
+              "sqrMagnitude": 29
+            },
+            {
+              "x": 0,
+              "y": 5,
+              "magnitude": 5.0,
+              "sqrMagnitude": 25
+            },
+            {
+              "x": 1,
+              "y": 4,
+              "magnitude": 4.12310553,
+              "sqrMagnitude": 17
             }
           ]
         },
@@ -1159,13 +1029,353 @@
             "magnitude": 4.12310553,
             "sqrMagnitude": 17
           },
-          "uiX": 1180.06079,
-          "uiY": -228.995575,
+          "uiX": 1142.5365,
+          "uiY": -261.154816,
           "orgX": 1169.13428,
+          "orgY": -225.0,
+          "distance": 4,
+          "node_type": 0,
+          "zone_type": 1,
+          "isVisited": false,
+          "isRevealed": false,
+          "linkedCoords": [
+            {
+              "x": 5,
+              "y": 2,
+              "magnitude": 5.38516474,
+              "sqrMagnitude": 29
+            },
+            {
+              "x": 4,
+              "y": 0,
+              "magnitude": 4.0,
+              "sqrMagnitude": 16
+            },
+            {
+              "x": 5,
+              "y": 0,
+              "magnitude": 5.0,
+              "sqrMagnitude": 25
+            }
+          ]
+        },
+        {
+          "coord": {
+            "x": 5,
+            "y": 1,
+            "magnitude": 5.09901953,
+            "sqrMagnitude": 26
+          },
+          "uiX": 1450.55457,
+          "uiY": -209.33107,
+          "orgX": 1428.94189,
+          "orgY": -225.0,
+          "distance": 4,
+          "node_type": 3,
+          "zone_type": 1,
+          "isVisited": false,
+          "isRevealed": false,
+          "linkedCoords": [
+            {
+              "x": 5,
+              "y": 2,
+              "magnitude": 5.38516474,
+              "sqrMagnitude": 29
+            },
+            {
+              "x": 5,
+              "y": 0,
+              "magnitude": 5.0,
+              "sqrMagnitude": 25
+            }
+          ]
+        },
+        {
+          "coord": {
+            "x": 3,
+            "y": 1,
+            "magnitude": 3.1622777,
+            "sqrMagnitude": 10
+          },
+          "uiX": 938.475159,
+          "uiY": -244.43306,
+          "orgX": 909.32666,
+          "orgY": -225.0,
+          "distance": 4,
+          "node_type": 2,
+          "zone_type": 0,
+          "isVisited": false,
+          "isRevealed": false,
+          "linkedCoords": [
+            {
+              "x": 4,
+              "y": 2,
+              "magnitude": 4.472136,
+              "sqrMagnitude": 20
+            },
+            {
+              "x": 3,
+              "y": 0,
+              "magnitude": 3.0,
+              "sqrMagnitude": 9
+            },
+            {
+              "x": 2,
+              "y": 1,
+              "magnitude": 2.236068,
+              "sqrMagnitude": 5
+            }
+          ]
+        },
+        {
+          "coord": {
+            "x": 1,
+            "y": 3,
+            "magnitude": 3.1622777,
+            "sqrMagnitude": 10
+          },
+          "uiX": 394.150421,
+          "uiY": -623.5013,
+          "orgX": 389.711426,
+          "orgY": -675.0,
+          "distance": 5,
+          "node_type": 2,
+          "zone_type": 1,
+          "isVisited": false,
+          "isRevealed": false,
+          "linkedCoords": [
+            {
+              "x": 2,
+              "y": 3,
+              "magnitude": 3.60555124,
+              "sqrMagnitude": 13
+            },
+            {
+              "x": 1,
+              "y": 2,
+              "magnitude": 2.236068,
+              "sqrMagnitude": 5
+            },
+            {
+              "x": 0,
+              "y": 3,
+              "magnitude": 3.0,
+              "sqrMagnitude": 9
+            }
+          ]
+        },
+        {
+          "coord": {
+            "x": 2,
+            "y": 2,
+            "magnitude": 2.828427,
+            "sqrMagnitude": 8
+          },
+          "uiX": 583.339,
+          "uiY": -470.944946,
+          "orgX": 519.615234,
+          "orgY": -450.0,
+          "distance": 5,
+          "node_type": 0,
+          "zone_type": 1,
+          "isVisited": false,
+          "isRevealed": false,
+          "linkedCoords": [
+            {
+              "x": 2,
+              "y": 3,
+              "magnitude": 3.60555124,
+              "sqrMagnitude": 13
+            },
+            {
+              "x": 1,
+              "y": 1,
+              "magnitude": 1.41421354,
+              "sqrMagnitude": 2
+            },
+            {
+              "x": 2,
+              "y": 1,
+              "magnitude": 2.236068,
+              "sqrMagnitude": 5
+            }
+          ]
+        },
+        {
+          "coord": {
+            "x": 1,
+            "y": 4,
+            "magnitude": 4.12310553,
+            "sqrMagnitude": 17
+          },
+          "uiX": 305.127075,
+          "uiY": -949.024536,
+          "orgX": 259.807617,
+          "orgY": -900.0,
+          "distance": 5,
+          "node_type": 3,
+          "zone_type": 1,
+          "isVisited": false,
+          "isRevealed": false,
+          "linkedCoords": [
+            {
+              "x": 2,
+              "y": 4,
+              "magnitude": 4.472136,
+              "sqrMagnitude": 20
+            },
+            {
+              "x": 1,
+              "y": 5,
+              "magnitude": 5.09901953,
+              "sqrMagnitude": 26
+            },
+            {
+              "x": 0,
+              "y": 5,
+              "magnitude": 5.0,
+              "sqrMagnitude": 25
+            }
+          ]
+        },
+        {
+          "coord": {
+            "x": 2,
+            "y": 1,
+            "magnitude": 2.236068,
+            "sqrMagnitude": 5
+          },
+          "uiX": 643.5007,
+          "uiY": -203.258759,
+          "orgX": 649.519043,
           "orgY": -225.0,
           "distance": 5,
           "node_type": 0,
           "zone_type": 1,
+          "isVisited": false,
+          "isRevealed": false,
+          "linkedCoords": [
+            {
+              "x": 3,
+              "y": 2,
+              "magnitude": 3.60555124,
+              "sqrMagnitude": 13
+            },
+            {
+              "x": 3,
+              "y": 1,
+              "magnitude": 3.1622777,
+              "sqrMagnitude": 10
+            },
+            {
+              "x": 2,
+              "y": 2,
+              "magnitude": 2.828427,
+              "sqrMagnitude": 8
+            }
+          ]
+        },
+        {
+          "coord": {
+            "x": 0,
+            "y": 5,
+            "magnitude": 5.0,
+            "sqrMagnitude": 25
+          },
+          "uiX": 93.15863,
+          "uiY": -1148.857,
+          "orgX": 129.903809,
+          "orgY": -1125.0,
+          "distance": 5,
+          "node_type": 0,
+          "zone_type": 0,
+          "isVisited": false,
+          "isRevealed": false,
+          "linkedCoords": [
+            {
+              "x": 1,
+              "y": 5,
+              "magnitude": 5.09901953,
+              "sqrMagnitude": 26
+            },
+            {
+              "x": 1,
+              "y": 4,
+              "magnitude": 4.12310553,
+              "sqrMagnitude": 17
+            }
+          ]
+        },
+        {
+          "coord": {
+            "x": 4,
+            "y": 0,
+            "magnitude": 4.0,
+            "sqrMagnitude": 16
+          },
+          "uiX": 1035.34448,
+          "uiY": -25.2284126,
+          "orgX": 1039.23047,
+          "orgY": 0.0,
+          "distance": 5,
+          "node_type": 5,
+          "zone_type": 1,
+          "isVisited": false,
+          "isRevealed": false,
+          "linkedCoords": [
+            {
+              "x": 4,
+              "y": 1,
+              "magnitude": 4.12310553,
+              "sqrMagnitude": 17
+            }
+          ]
+        },
+        {
+          "coord": {
+            "x": 5,
+            "y": 0,
+            "magnitude": 5.0,
+            "sqrMagnitude": 25
+          },
+          "uiX": 1239.94727,
+          "uiY": -37.2229538,
+          "orgX": 1299.03809,
+          "orgY": 0.0,
+          "distance": 5,
+          "node_type": 4,
+          "zone_type": 1,
+          "isVisited": false,
+          "isRevealed": false,
+          "linkedCoords": [
+            {
+              "x": 4,
+              "y": 1,
+              "magnitude": 4.12310553,
+              "sqrMagnitude": 17
+            },
+            {
+              "x": 5,
+              "y": 1,
+              "magnitude": 5.09901953,
+              "sqrMagnitude": 26
+            }
+          ]
+        },
+        {
+          "coord": {
+            "x": 3,
+            "y": 0,
+            "magnitude": 3.0,
+            "sqrMagnitude": 9
+          },
+          "uiX": 765.185242,
+          "uiY": -71.89524,
+          "orgX": 779.422852,
+          "orgY": 0.0,
+          "distance": 5,
+          "node_type": 2,
+          "zone_type": 0,
           "isVisited": false,
           "isRevealed": false,
           "linkedCoords": [
@@ -1179,40 +1389,46 @@
         },
         {
           "coord": {
-            "x": 5,
-            "y": 0,
-            "magnitude": 5.0,
-            "sqrMagnitude": 25
+            "x": 1,
+            "y": 2,
+            "magnitude": 2.236068,
+            "sqrMagnitude": 5
           },
-          "uiX": 1327.08325,
-          "uiY": 64.6425552,
-          "orgX": 1299.03809,
-          "orgY": 0.0,
-          "distance": 5,
-          "node_type": 0,
-          "zone_type": 0,
+          "uiX": 198.909363,
+          "uiY": -450.151154,
+          "orgX": 259.807617,
+          "orgY": -450.0,
+          "distance": 6,
+          "node_type": 5,
+          "zone_type": 1,
           "isVisited": false,
           "isRevealed": false,
           "linkedCoords": [
             {
-              "x": 4,
-              "y": 0,
-              "magnitude": 4.0,
-              "sqrMagnitude": 16
+              "x": 1,
+              "y": 3,
+              "magnitude": 3.1622777,
+              "sqrMagnitude": 10
+            },
+            {
+              "x": 1,
+              "y": 1,
+              "magnitude": 1.41421354,
+              "sqrMagnitude": 2
             }
           ]
         },
         {
           "coord": {
-            "x": 3,
-            "y": 5,
-            "magnitude": 5.83095169,
-            "sqrMagnitude": 34
+            "x": 0,
+            "y": 3,
+            "magnitude": 3.0,
+            "sqrMagnitude": 9
           },
-          "uiX": 866.420349,
-          "uiY": -1088.22144,
-          "orgX": 909.32666,
-          "orgY": -1125.0,
+          "uiX": 196.571289,
+          "uiY": -678.9507,
+          "orgX": 129.903809,
+          "orgY": -675.0,
           "distance": 6,
           "node_type": 7,
           "zone_type": 0,
@@ -1220,66 +1436,41 @@
           "isRevealed": false,
           "linkedCoords": [
             {
-              "x": 2,
-              "y": 5,
-              "magnitude": 5.38516474,
-              "sqrMagnitude": 29
+              "x": 1,
+              "y": 3,
+              "magnitude": 3.1622777,
+              "sqrMagnitude": 10
             }
           ]
         },
         {
           "coord": {
-            "x": 4,
-            "y": 4,
-            "magnitude": 5.656854,
-            "sqrMagnitude": 32
+            "x": 1,
+            "y": 1,
+            "magnitude": 1.41421354,
+            "sqrMagnitude": 2
           },
-          "uiX": 1040.12122,
-          "uiY": -873.204,
-          "orgX": 1039.23047,
-          "orgY": -900.0,
+          "uiX": 419.3767,
+          "uiY": -195.70253,
+          "orgX": 389.711426,
+          "orgY": -225.0,
           "distance": 6,
-          "node_type": 0,
-          "zone_type": 0,
-          "isVisited": false,
-          "isRevealed": false,
-          "linkedCoords": [
-            {
-              "x": 3,
-              "y": 4,
-              "magnitude": 5.0,
-              "sqrMagnitude": 25
-            }
-          ]
-        },
-        {
-          "coord": {
-            "x": 4,
-            "y": 3,
-            "magnitude": 5.0,
-            "sqrMagnitude": 25
-          },
-          "uiX": 1228.09888,
-          "uiY": -697.675,
-          "orgX": 1169.13428,
-          "orgY": -675.0,
-          "distance": 6,
-          "node_type": 0,
+          "node_type": 3,
           "zone_type": 1,
           "isVisited": false,
           "isRevealed": false,
           "linkedCoords": [
             {
-              "x": 3,
-              "y": 3,
-              "magnitude": 4.2426405,
-              "sqrMagnitude": 18
+              "x": 2,
+              "y": 2,
+              "magnitude": 2.828427,
+              "sqrMagnitude": 8
             },
             {
-              "x": 4,
+              "x": 1,
               "y": 2,
-              "magnitude": 4.472136,
-              "sqrMagnitude": 20
+              "magnitude": 2.236068,
+              "sqrMagnitude": 5
             }
           ]
         }
@@ -1299,7 +1490,7 @@
         }
       ]
     },
-    "time": 89,
+    "time": 88,
     "horror": 0
   }
 }

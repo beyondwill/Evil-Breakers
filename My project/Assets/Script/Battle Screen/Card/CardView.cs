@@ -267,6 +267,9 @@ public class CardView : MonoBehaviour,
 
         card_background.color =
             CCC.FindClassColor(CD.characterClass);
+
+        //ShowPlayable();
+        ShowUnplayableNoCondition(false);
     }
 
 

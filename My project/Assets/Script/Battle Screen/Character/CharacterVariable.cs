@@ -1,3 +1,4 @@
+
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -14,8 +15,7 @@ public class CharacterVariable
 
     // 스탯, 패시브
     public CharacterStatContainer statContainer = new();
-
-    public List<PassiveSkillData> passiveSkillList = new();
+    public List<PassiveSkill> passiveSkillList = new();
 
     // 구독 이벤트
     public event Action<int, int> OnHealthChanged;
@@ -146,17 +146,13 @@ public class CharacterVariable
 
         CharacterLevelStat levelStat =
             info.levelStatList.Find(
-                x =>
-                    x != null &&
-                    x.level == level
+                x => x != null && x.level == level
             );
 
         if (levelStat != null &&
             levelStat.statList != null)
         {
-            foreach (
-                CharacterBaseStatValue stat
-                in levelStat.statList)
+            foreach (CharacterBaseStatValue stat in levelStat.statList)
             {
                 if (stat == null)
                     continue;
@@ -176,106 +172,144 @@ public class CharacterVariable
     }
 
     // =====================================================
-    // Passive
+    // Passive 추가
     // =====================================================
+
+    public void AddPassive(
+        PassiveSkillData passiveData,
+        int index = 1,
+        int stack = 1)
+    {
+        if (passiveData == null)
+            return;
+
+        PassiveSkill passive = new PassiveSkill(
+            passiveData,
+            index,
+            stack
+        );
+
+        passiveSkillList.Add(passive);
+
+        Debug.Log(
+            $"[Passive 추가] {passiveData.skill_name}"
+        );
+
+        // 패시브가 추가되는 순간 실행
+        ExecutePassiveEffects(
+            passive,
+            passiveData.startingEffects
+        );
+    }
+
+    // =====================================================
+    // Passive 제거
+    // =====================================================
+
+    public void RemovePassive(PassiveSkill passive)
+    {
+        if (passive == null ||
+            passive.passiveSkillData == null)
+            return;
+
+        if (!passiveSkillList.Contains(passive))
+            return;
+
+        // 패시브가 사라지기 전에 제거 효과 실행
+        ExecutePassiveEffects(
+            passive,
+            passive.passiveSkillData.vanishingEffects
+        );
+
+        passiveSkillList.Remove(passive);
+
+        Debug.Log(
+            $"[Passive 제거] {passive.passiveSkillData.skill_name}"
+        );
+    }
+
+    // =====================================================
+    // Passive 제거 (데이터 기준)
+    // =====================================================
+
+    public void RemovePassive(PassiveSkillData passiveData)
+    {
+        if (passiveData == null)
+            return;
+
+        PassiveSkill passive =
+            passiveSkillList.Find(
+                x => x != null &&
+                     x.passiveSkillData == passiveData
+            );
+
+        if (passive == null)
+            return;
+
+        RemovePassive(passive);
+    }
+
+    // =====================================================
+    // Passive Trigger
+    // =====================================================
+
 
     public void TriggerPassive(
         PassiveTriggerType triggerType,
         float triggerValue = 0)
     {
-        Debug.Log(
-            $"[Passive Trigger] " +
-            $"{character_info?.character_name} / " +
-            $"Trigger={triggerType} / " +
-            $"TriggerValue={triggerValue} / " +
-            $"HP={current_health} / " +
-            $"PassiveCount={passiveSkillList?.Count ?? 0}"
-        );
-
         if (passiveSkillList == null ||
             passiveSkillList.Count == 0)
-        {
             return;
-        }
 
-        List<PassiveSkillData> triggeredPassives =
-            new List<PassiveSkillData>();
+        List<PassiveSkill> triggeredPassives = new();
 
-        foreach (
-            PassiveSkillData passive
-            in passiveSkillList)
+        foreach (PassiveSkill passive in passiveSkillList)
         {
-            if (passive == null)
+            if (passive == null ||
+                passive.passiveSkillData == null)
                 continue;
 
-            Debug.Log(
-                $"[Passive 검사] " +
-                $"{passive.skill_name} / " +
-                $"PassiveTrigger={passive.triggerType} / " +
-                $"CurrentTrigger={triggerType}"
-            );
+            PassiveSkillData data = passive.passiveSkillData;
 
-            if (passive.triggerType != triggerType)
+            if (data.triggerType != triggerType)
                 continue;
 
-            Debug.Log(
-                $"[Passive Trigger 일치] " +
-                $"{passive.skill_name}"
-            );
-
-            bool conditionResult =
-                CheckPassiveConditions(
-                    passive,
-                    triggerValue
-                );
-
-            if (!conditionResult)
-            {
-                Debug.Log(
-                    $"[Passive 조건 실패] " +
-                    $"{passive.skill_name}"
-                );
-
+            if (!CheckPassiveConditions(data, triggerValue))
                 continue;
-            }
-
-            Debug.Log(
-                $"[Passive 발동] " +
-                $"{passive.skill_name}"
-            );
 
             triggeredPassives.Add(passive);
         }
 
-        foreach (
-            PassiveSkillData passive
-            in triggeredPassives)
+        foreach (PassiveSkill passive in triggeredPassives)
         {
-            if (passive == null)
+            if (passive == null ||
+                !passiveSkillList.Contains(passive))
                 continue;
 
-            ExecutePassive(passive);
-        }
+            // 조건 충족 효과 실행
+            ExecutePassiveEffects(
+                passive,
+                passive.passiveSkillData.conditionMeetEffects
+            );
 
-        foreach (
-            PassiveSkillData passive
-            in triggeredPassives)
-        {
-            if (passive == null)
-                continue;
+            // 중첩 감소 (영구 지속이 아닌 경우)
+            if (!passive.passiveSkillData.isPermenant) passive.stack--;
 
-            if (!passive.isOneTime)
-                continue;
+            Debug.Log(
+                $"[Passive Stack 감소] " +
+                $"{passive.passiveSkillData.skill_name} / " +
+                $"Stack={passive.stack}"
+            );
 
-            if (passiveSkillList.Remove(passive))
+            // 중첩이 0 이하라면 제거
+            if (passive.stack <= 0)
             {
-                Debug.Log(
-                    $"[Passive 일회성 제거] " +
-                    $"{passive.skill_name}"
-                );
+                RemovePassive(passive);
             }
         }
     }
+
 
     // =====================================================
     // Passive Condition 검사
@@ -288,15 +322,11 @@ public class CharacterVariable
         if (passive == null)
             return false;
 
-        if (passive.conditionList == null ||
-            passive.conditionList.Count == 0)
-        {
+        if (passive.activeConditionList == null ||
+            passive.activeConditionList.Count == 0)
             return true;
-        }
 
-        foreach (
-            PassiveCondition condition
-            in passive.conditionList)
+        foreach (PassiveCondition condition in passive.activeConditionList)
         {
             if (condition == null)
                 continue;
@@ -342,33 +372,20 @@ public class CharacterVariable
         switch (conditionType)
         {
             case PassiveConditionType.HP:
-
                 return current_health;
 
             case PassiveConditionType.Turn:
-
-                if (TurnManager.Instance == null)
-                    return 0;
-
                 return 0;
 
             case PassiveConditionType.Round:
-
                 if (TurnManager.Instance == null)
                     return 0;
 
                 return TurnManager.Instance.CurrentRound;
 
             case PassiveConditionType.DamageTaken:
-
-                return triggerValue;
-
             case PassiveConditionType.ManaSpent:
-
-                return triggerValue;
-
             case PassiveConditionType.CardsPlayedThisTurn:
-
                 return triggerValue;
         }
 
@@ -387,112 +404,176 @@ public class CharacterVariable
         switch (compareType)
         {
             case PassiveCompareType.Equal:
-
                 return Mathf.Approximately(
                     currentValue,
                     conditionValue
                 );
 
             case PassiveCompareType.Greater:
-
-                return currentValue >
-                       conditionValue;
+                return currentValue > conditionValue;
 
             case PassiveCompareType.GreaterEqual:
-
-                return currentValue >=
-                       conditionValue;
+                return currentValue >= conditionValue;
 
             case PassiveCompareType.Less:
-
-                return currentValue <
-                       conditionValue;
+                return currentValue < conditionValue;
 
             case PassiveCompareType.LessEqual:
-
-                return currentValue <=
-                       conditionValue;
-
-            default:
-
-                return false;
+                return currentValue <= conditionValue;
         }
+
+        return false;
     }
 
     // =====================================================
-    // Passive 실행
+    // Passive Effect 목록 실행
     // =====================================================
 
-    private void ExecutePassive(
-        PassiveSkillData passive)
+    private void ExecutePassiveEffects(
+        PassiveSkill passive,
+        List<SkillEntry> effects)
     {
-        if (passive == null)
+        if (passive == null ||
+            passive.passiveSkillData == null)
             return;
 
-        if (passive.effects == null ||
-            passive.effects.Count == 0)
-        {
-            Debug.Log(
-                $"[Passive Effect 없음] " +
-                $"{passive.skill_name}"
-            );
-
+        if (effects == null || effects.Count == 0)
             return;
-        }
 
         Debug.Log(
             $"[Passive Effect 실행] " +
-            $"{passive.skill_name} / " +
-            $"EffectCount={passive.effects.Count}"
+            $"{passive.passiveSkillData.skill_name} / " +
+            $"EffectCount={effects.Count}"
         );
 
-        foreach (
-            CardEffectEntry effectEntry
-            in passive.effects)
+        for (int i = 0; i < passive.index; i++)
         {
-            if (effectEntry == null)
-                continue;
+            foreach (SkillEntry entry in effects)
+            {
+                if (entry == null ||
+                    entry.effect == null)
+                    continue;
 
-            ExecutePassiveEffect(effectEntry);
+                ExecutePassiveEffect(passive, entry);
+            }
         }
     }
 
     // =====================================================
-    // Passive Effect 실행
+    // Passive Skill Effect 실행
     // =====================================================
 
     private void ExecutePassiveEffect(
-        CardEffectEntry effectEntry)
+        PassiveSkill passive,
+        SkillEntry entry)
     {
-        if (effectEntry == null)
+        if (passive == null || entry == null)
             return;
 
-        if (effectEntry.effect == null)
+        CharacterVariable skillTarget = null;
+
+        List<CharacterVariable> randomTargets = new();
+
+        switch (entry.target)
         {
-            Debug.LogWarning(
-                $"[Passive Effect 실패] " +
-                $"Effect가 설정되지 않음"
-            );
+            case SkillTargetSort.None:
+                break;
 
-            return;
+            case SkillTargetSort.Self:
+                skillTarget = this;
+                break;
+
+            case SkillTargetSort.SelectedTarget:
+                // 패시브에는 선택 대상이 없으므로 자기 자신
+                skillTarget = this;
+                break;
+
+            case SkillTargetSort.Random:
+                // 전투 중 살아있는 캐릭터 중 무작위 선택
+                List<CharacterVariable> targetList = new();
+
+                if (BattleCharacterManager.Instance != null)
+                {
+                    AddAliveCharacters(
+                        targetList,
+                        BattleCharacterManager.Instance.PlayerCharacters
+                    );
+
+                    AddAliveCharacters(
+                        targetList,
+                        BattleCharacterManager.Instance.EnemyCharacters
+                    );
+                }
+
+                if (targetList.Count > 0)
+                {
+                    int randomIndex =
+                        UnityEngine.Random.Range(
+                            0,
+                            targetList.Count
+                        );
+
+                    randomTargets.Add(
+                        targetList[randomIndex]
+                    );
+                }
+
+                break;
         }
 
-        List<CharacterVariable> targets =
-            new List<CharacterVariable>();
+        SkillContext context = new SkillContext(
+            this,
+            skillTarget,
+            randomTargets,
+            entry,
+            passive
+        );
 
-        targets.Add(this);
+        // 시각 효과 대상
+        List<CharacterVariable> visualTargets = new();
+
+        if (skillTarget != null)
+            visualTargets.Add(skillTarget);
+
+        visualTargets.AddRange(randomTargets);
+
+        if (entry.visual != null)
+        {
+            entry.visual.Play(
+                this,
+                visualTargets
+            );
+        }
+
+        // 실제 스킬 효과
+        entry.effect.ExecuteEffects(context);
 
         Debug.Log(
             $"[Passive Effect Execute] " +
-            $"Target={character_info?.character_name}"
+            $"{passive.passiveSkillData.skill_name} / " +
+            $"Index={passive.index} / " +
+            $"Stack={passive.stack}"
         );
+    }
 
-        effectEntry.effect.Execute(
-            this,
-            targets,
-            effectEntry,
-            null
-        );
+    // =====================================================
+    // 살아있는 캐릭터 추가
+    // =====================================================
+
+    private void AddAliveCharacters(
+        List<CharacterVariable> targetList,
+        List<CharacterVariable> characters)
+    {
+        if (characters == null)
+            return;
+
+        foreach (CharacterVariable character in characters)
+        {
+            if (character == null || character.is_dead)
+                continue;
+
+            targetList.Add(character);
+        }
     }
 
     // =====================================================
@@ -501,17 +582,13 @@ public class CharacterVariable
 
     public void AddBuff(
         CharacterBuffType type,
-        float value)
+        float value = 1f)
     {
         Debug.Log(
-            $"[CharacterVariable] AddBuff : " +
-            $"{type} / {value}"
+            $"[CharacterVariable] AddBuff : {type} / {value}"
         );
 
-        statContainer.AddBuff(
-            type,
-            value
-        );
+        statContainer.AddBuff(type, value);
 
         CharacterBuffValue buff =
             statContainer.buffList.Find(
@@ -524,22 +601,18 @@ public class CharacterVariable
             statContainer.buffList.Remove(buff);
 
             Debug.Log(
-                $"[CharacterVariable] 버프 제거 : " +
-                $"{type}"
+                $"[CharacterVariable] 버프 제거 : {type}"
             );
         }
 
-        OnBuffChanged?.Invoke(
-            statContainer.buffList
-        );
+        OnBuffChanged?.Invoke(statContainer.buffList);
     }
 
     // =====================================================
     // 버프 제거
     // =====================================================
 
-    public void RemoveBuff(
-        CharacterBuffType type)
+    public void RemoveBuff(CharacterBuffType type)
     {
         CharacterBuffValue buff =
             statContainer.buffList.Find(
@@ -552,13 +625,10 @@ public class CharacterVariable
         statContainer.buffList.Remove(buff);
 
         Debug.Log(
-            $"[CharacterVariable] 버프 제거 : " +
-            $"{type}"
+            $"[CharacterVariable] 버프 제거 : {type}"
         );
 
-        OnBuffChanged?.Invoke(
-            statContainer.buffList
-        );
+        OnBuffChanged?.Invoke(statContainer.buffList);
     }
 
     // =====================================================
@@ -573,51 +643,30 @@ public class CharacterVariable
         if (damage < 0)
             damage = 0;
 
-        Debug.Log(
-            $"[TakeDamage] {character_info?.character_name} " +
-            $"Damage={damage} / " +
-            $"CharacterView={(characterView != null ? "있음" : "NULL")}"
-        );
-
-        // 피해 적용
         current_health =
             Mathf.Max(
                 0,
-                current_health - damage
+                current_health - Mathf.Ceil(damage)
             );
 
-        Debug.Log(
-            $"[TakeDamage] HP 감소 완료 : " +
-            $"{character_info?.character_name} / " +
-            $"HP={current_health}"
-        );
-
-        // 피격 애니메이션
         if (characterView != null)
         {
-            characterView.TakeDamage((int)damage, current_health <= 0 ? true : false);
-        }
-        else
-        {
-            Debug.LogError(
-                $"[TakeDamage] CharacterView가 NULL : " +
-                $"{character_info?.character_name}"
+            characterView.TakeDamage(
+                (int)Mathf.Ceil(damage),
+                current_health <= 0
             );
         }
 
-        // Damaged Passive
         TriggerPassive(
             PassiveTriggerType.Damaged,
             damage
         );
 
-        // 사망
         if (current_health <= 0)
         {
             Die();
         }
 
-        // 아군 피격 시 공포 증가
         if (this is PlayerCharacterVariable)
         {
             DataManager.Instance
@@ -630,8 +679,7 @@ public class CharacterVariable
     // 회복
     // =====================================================
 
-    public virtual void Heal(
-        float amount)
+    public virtual void Heal(float amount)
     {
         if (is_dead)
             return;
@@ -657,33 +705,15 @@ public class CharacterVariable
 
         is_dead = true;
 
-        // ---------------------------------------------
-        // Death Passive
-        // ---------------------------------------------
-
-        TriggerPassive(
-            PassiveTriggerType.Death
-        );
-
-        // ---------------------------------------------
-        // Death Event
-        // ---------------------------------------------
+        TriggerPassive(PassiveTriggerType.Death);
 
         OnDeath?.Invoke();
-
-        // ---------------------------------------------
-        // 현재 턴 종료
-        // ---------------------------------------------
 
         if (TurnManager.Instance != null &&
             TurnManager.Instance.CurrentCharacter == this)
         {
             TurnManager.Instance.EndCurrentTurn();
         }
-
-        // ---------------------------------------------
-        // 적 사망 시 공포 감소
-        // ---------------------------------------------
 
         if (this is EnemyCharacterVariable)
         {
@@ -700,21 +730,15 @@ public class CharacterVariable
 // =========================================================
 
 [System.Serializable]
-public class PlayerCharacterVariable
-    : CharacterVariable
+public class PlayerCharacterVariable : CharacterVariable
 {
     public PlayerCharacterInfo player_character_info;
 
     public PlayerCharacterData originalPlayerCharacterData;
 
-    public List<CardVariable> hand_card_list =
-        new();
-
-    public List<CardVariable> graveyard_card_list =
-        new();
-
-    public List<CardVariable> deck_card_list =
-        new();
+    public List<CardVariable> hand_card_list = new();
+    public List<CardVariable> graveyard_card_list = new();
+    public List<CardVariable> deck_card_list = new();
 
     public int stress_count = 0;
 
@@ -728,18 +752,10 @@ public class PlayerCharacterVariable
         PlayerCharacterData data)
     {
         is_player_character = true;
-
         character_location_index = index;
-
         character_info = PCI;
-
         player_character_info = PCI;
-
         originalPlayerCharacterData = data;
-
-        // ---------------------------------------------
-        // 스탯
-        // ---------------------------------------------
 
         InitializeStat(
             PCI,
@@ -748,23 +764,19 @@ public class PlayerCharacterVariable
                 : 0
         );
 
-        // ---------------------------------------------
-        // 장비
-        // ---------------------------------------------
-
         ApplyEquipmentStats(data);
 
-        // ---------------------------------------------
-        // 패시브
-        // ---------------------------------------------
-
+        // 캐릭터 고유 패시브 추가
         if (PCI != null &&
             PCI.passiveSkillList != null)
         {
-            passiveSkillList =
-                new List<PassiveSkillData>(
-                    PCI.passiveSkillList
-                );
+            foreach (PassiveSkillData passiveData in PCI.passiveSkillList)
+            {
+                if (passiveData == null)
+                    continue;
+
+                AddPassive(passiveData);
+            }
         }
     }
 
@@ -781,9 +793,7 @@ public class PlayerCharacterVariable
         if (data.player_equipment_list == null)
             return;
 
-        foreach (
-            EquipmentSlot slot
-            in data.player_equipment_list)
+        foreach (EquipmentSlot slot in data.player_equipment_list)
         {
             if (slot == null)
                 continue;
@@ -791,8 +801,7 @@ public class PlayerCharacterVariable
             if (slot.equipment_info == null)
                 continue;
 
-            EquipmentInfo equipment =
-                slot.equipment_info;
+            EquipmentInfo equipment = slot.equipment_info;
 
             if (equipment.baseStatList == null)
                 continue;
@@ -802,8 +811,7 @@ public class PlayerCharacterVariable
             );
 
             Debug.Log(
-                $"장비 스탯 적용 : " +
-                $"{equipment.itemName}"
+                $"장비 스탯 적용 : {equipment.itemName}"
             );
         }
     }
@@ -815,13 +823,11 @@ public class PlayerCharacterVariable
 // =========================================================
 
 [System.Serializable]
-public class EnemyCharacterVariable
-    : CharacterVariable
+public class EnemyCharacterVariable : CharacterVariable
 {
     public EnemyCharacterInfo enemy_character_info;
 
-    public List<CardVariable> enemy_card_list =
-        new();
+    public List<CardVariable> enemy_card_list = new();
 
     public CardVariable next_card;
 
@@ -836,41 +842,29 @@ public class EnemyCharacterVariable
         int index)
     {
         is_player_character = false;
-
         character_location_index = index;
-
         character_info = ECI;
-
         enemy_character_info = ECI;
-
-        // ---------------------------------------------
-        // 스탯
-        // ---------------------------------------------
 
         InitializeStat(ECI);
 
-        // ---------------------------------------------
-        // 패시브
-        // ---------------------------------------------
-
+        // 적 고유 패시브 추가
         if (ECI != null &&
             ECI.passiveSkillList != null)
         {
-            passiveSkillList =
-                new List<PassiveSkillData>(
-                    ECI.passiveSkillList
-                );
+            foreach (PassiveSkillData passiveData in ECI.passiveSkillList)
+            {
+                if (passiveData == null)
+                    continue;
+
+                AddPassive(passiveData);
+            }
         }
 
-        // ---------------------------------------------
-        // 적 카드
-        // ---------------------------------------------
-
+        // Enemy Card
         if (ECI.enemy_card_info_list != null)
         {
-            foreach (
-                CardData card
-                in ECI.enemy_card_info_list)
+            foreach (CardData card in ECI.enemy_card_info_list)
             {
                 if (card == null)
                 {
@@ -916,8 +910,7 @@ public class EnemyCharacterVariable
                 enemy_card_list.Count
             );
 
-        next_card =
-            enemy_card_list[randomIndex];
+        next_card = enemy_card_list[randomIndex];
     }
 
     // =====================================================
@@ -945,34 +938,20 @@ public class EnemyCharacterVariable
             return;
         }
 
-        List<CharacterVariable> targetList =
-            new List<CharacterVariable>();
+        List<CharacterVariable> targetList = new();
 
         if (targetType == CardTarget.Enemy)
         {
-            AddAliveCharacters(
-                targetList,
-                playerCharacters
-            );
+            AddAliveCharacters(targetList, playerCharacters);
         }
         else if (targetType == CardTarget.Ally)
         {
-            AddAliveCharacters(
-                targetList,
-                enemyCharacters
-            );
+            AddAliveCharacters(targetList, enemyCharacters);
         }
         else if (targetType == CardTarget.Any)
         {
-            AddAliveCharacters(
-                targetList,
-                playerCharacters
-            );
-
-            AddAliveCharacters(
-                targetList,
-                enemyCharacters
-            );
+            AddAliveCharacters(targetList, playerCharacters);
+            AddAliveCharacters(targetList, enemyCharacters);
         }
 
         if (targetList.Count == 0)
@@ -987,11 +966,9 @@ public class EnemyCharacterVariable
                 targetList.Count
             );
 
-        CharacterVariable target =
-            targetList[randomIndex];
+        CharacterVariable target = targetList[randomIndex];
 
-        target_index =
-            target.character_location_index;
+        target_index = target.character_location_index;
     }
 
     // =====================================================
@@ -1005,14 +982,9 @@ public class EnemyCharacterVariable
         if (characters == null)
             return;
 
-        foreach (
-            CharacterVariable character
-            in characters)
+        foreach (CharacterVariable character in characters)
         {
-            if (character == null)
-                continue;
-
-            if (character.is_dead)
+            if (character == null || character.is_dead)
                 continue;
 
             targetList.Add(character);

@@ -169,8 +169,6 @@ public class CardData : DataEntity
     [Header("Timeline")]
 
     public List<CardEffectEntry> effects = new();
-
     public List<SkillEffectPerLevel> skillEffectEntry = new();
-
     public List<SkillEffectPerLevel> skillEffectEntryBonus = new();
 }

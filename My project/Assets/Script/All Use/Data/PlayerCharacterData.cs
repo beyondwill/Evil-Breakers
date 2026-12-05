@@ -6,12 +6,12 @@ using System.Linq;
 // ÀåºñÄ­
 public class EquipmentSlot
 {
-    public EquipmentSort equipment_sort;
+    public EquipmentType equipment_type;
     public EquipmentInfo equipment_info = null;
 
-    public EquipmentSlot(EquipmentSort ES)
+    public EquipmentSlot(EquipmentType ET)
     {
-        equipment_sort = ES;
+        equipment_type = ET;
     }
 }
 

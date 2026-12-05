@@ -25,6 +25,7 @@ MonoBehaviour:
   sell_card_cost: 50
   useAccuracy: 1
   accuracy: 100
+  infoDataList: []
   card_description: "\uB2E8\uC77C \uB300\uC0C1\uC5D0\uAC8C {DMG10}\uC758 \uD53C\uD574\uB97C
     \uC90D\uB2C8\uB2E4."
   useConditions: []
@@ -41,28 +42,30 @@ MonoBehaviour:
   skillEffectEntry:
   - level: 1
     SkillEntryList:
-    - visual: {fileID: 0}
-      effect: {fileID: 0}
-      intValue: 0
-    - visual: {fileID: 0}
-      effect: {fileID: 0}
-      intValue: 0
+    - visual: {fileID: 11400000, guid: cf5ff3604a947944a8cfe930106493a5, type: 2}
+      effect: {fileID: 11400000, guid: 2a21385849a9735439eb6356084ba2fe, type: 2}
+      intValue: 10
+      target: 1
   - level: 2
     SkillEntryList:
     - visual: {fileID: 0}
       effect: {fileID: 0}
       intValue: 0
+      target: 0
     - visual: {fileID: 0}
       effect: {fileID: 0}
       intValue: 0
+      target: 0
     - visual: {fileID: 0}
       effect: {fileID: 0}
       intValue: 0
+      target: 0
   - level: 3
     SkillEntryList:
     - visual: {fileID: 0}
       effect: {fileID: 0}
       intValue: 0
+      target: 0
   skillEffectEntryBonus:
   - level: 0
     SkillEntryList: []

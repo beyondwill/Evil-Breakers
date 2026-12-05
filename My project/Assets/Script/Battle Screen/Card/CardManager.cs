@@ -2,6 +2,7 @@ using DG.Tweening;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.TextCore.Text;
 
 // 카드 가능 분류
 public enum CardPossibleSort
@@ -530,140 +531,129 @@ public class CardManager : MonoBehaviour
     // 카드 효과 실행
     // =========================================================
 
+
     private void ExecuteCardEffect(
         CardVariable card,
         CharacterVariable target,
         bool isHit)
     {
-        if (card == null)
+        if (card == null || card.original_card_info == null)
             return;
 
-        if (card.original_card_info == null)
-            return;
+        // 현재 카드 레벨에 해당하는 스킬 목록 가져오기
+        // 아래 current_card_level은 CardVariable의 실제 레벨 필드명에 맞춰 수정
+        int cardLevel = card.cardLevel;
 
-        List<CharacterVariable> targets =
-            new List<CharacterVariable>();
+        List<SkillEntry> skillEntries = new List<SkillEntry>();
 
-
-        if (card.original_card_info.cardTarget ==
-            CardTarget.None)
-        {
-            targets.Add(
-                currentCharacterVariable
+        SkillEffectPerLevel normalEntry =
+            card.original_card_info.skillEffectEntry.Find(
+                x => x != null && x.level == cardLevel
             );
-        }
-        else if (target != null)
+
+        if (normalEntry != null && normalEntry.SkillEntryList != null)
+            skillEntries.AddRange(normalEntry.SkillEntryList);
+
+        // 추가 보너스 스킬
+        SkillEffectPerLevel bonusEntry =
+            card.original_card_info.skillEffectEntryBonus.Find(
+                x => x != null && x.level == cardLevel
+            );
+
+        if (bonusEntry != null && bonusEntry.SkillEntryList != null)
+            skillEntries.AddRange(bonusEntry.SkillEntryList);
+
+        if (skillEntries.Count == 0)
+            return;
+
+        Sequence sequence = DOTween.Sequence();
+
+        isCardEffectRunning = true;
+
+        foreach (SkillEntry entry in skillEntries)
         {
-            targets.Add(target);
-        }
-
-        Sequence sequence =
-            DOTween.Sequence();
-
-
-        bool currentIsHit =
-            isHit;
-
-
-        isCardEffectRunning =
-            true;
-
-
-        foreach (
-            CardEffectEntry entry
-            in card.original_card_info.effects)
-        {
-            if (entry == null)
+            if (entry == null || entry.effect == null)
                 continue;
 
-
-            sequence.AppendInterval(
-                entry.time
-            );
-
-
+            // 각 효과는 0.5초 간격으로 실행
             sequence.AppendCallback(() =>
             {
-                // -------------------------------------------------
-                // Visual
-                // -------------------------------------------------
+                // 스킬 대상 결정
+                CharacterVariable skillTarget = null;
+
+                List<CharacterVariable> randomTargets = new List<CharacterVariable>();
+
+                switch (entry.target)
+                {
+                    case SkillTargetSort.None:
+                        break;
+
+                    case SkillTargetSort.SelectedTarget:
+                        skillTarget = target;
+                        break;
+
+                    case SkillTargetSort.Self:
+                        skillTarget = currentCharacterVariable;
+                        break;
+
+                    case SkillTargetSort.Random:
+                        if (card.original_card_info.cardTarget == CardTarget.Enemy)
+                        {
+                            randomTargets = BattleCharacterManager.Instance.EnemyCharacters;
+                        }
+                        break;
+                }
+
+                // 스킬 실행 컨텍스트 생성
+                SkillContext context = new SkillContext(
+                    currentCharacterVariable,
+                    skillTarget,
+                    randomTargets,
+                    entry,
+                    card.original_card_info
+                );
+
+                // 시각 효과
+                List<CharacterVariable> visualTargets = new List<CharacterVariable>();
+
+                if (skillTarget != null)
+                    visualTargets.Add(skillTarget);
+
+                if (randomTargets != null)
+                    visualTargets.AddRange(randomTargets);
 
                 if (entry.visual != null)
                 {
                     entry.visual.Play(
                         currentCharacterVariable,
-                        targets
+                        visualTargets
                     );
                 }
 
-
-                // -------------------------------------------------
-                // Hit
-                // -------------------------------------------------
-
-                if (currentIsHit)
-                {
-                    if (entry.effect != null)
-                    {
-                        entry.effect.Execute(
-                            currentCharacterVariable,
-                            targets,
-                            entry,
-                            card.original_card_info
-                        );
-                    }
-                }
-                else
-                {
-                    if (target != null)
-                    {
-                        Debug.Log(
-                            currentCharacterVariable
-                                .character_info
-                                .character_name
-                            +
-                            " → "
-                            +
-                            target
-                                .character_info
-                                .character_name
-                            +
-                            " : MISS"
-                        );
-
-
-                        target.characterView?.Miss();
-                    }
-                }
-
-
-                // -------------------------------------------------
-                // Accuracy Reset
-                // -------------------------------------------------
-
-                if (entry.AccuracyReset)
-                {
-                    currentIsHit =
-                        CheckAccuracy(
-                            card,
-                            target
-                        );
-                }
+                // 실제 스킬 효과 실행
+                entry.effect.ExecuteEffects(context);
             });
-        }
 
+            sequence.AppendInterval(0.5f);
+        }
 
         sequence.OnComplete(() =>
         {
-            isCardEffectRunning =
-                false;
+            isCardEffectRunning = false;
 
             RefreshHandCardState();
         });
 
-
         sequence.Play();
+
+        // 공격 카드라면: 공격 관련 패시브 점검
+        if (card.original_card_info.cardType == CardType.Attack)
+        {
+            currentCharacterVariable.TriggerPassive(PassiveTriggerType.PlayAttackCard);
+            Debug.Log("공격카드냄");
+        }
     }
+
 
 
     // =========================================================

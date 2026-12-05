@@ -1,3 +1,4 @@
+
 using System.Collections.Generic;
 using UnityEngine;
 using DG.Tweening;
@@ -25,9 +26,9 @@ public class BattleCharacterManager : MonoBehaviour
     [SerializeField] private GameObject victoryObject;
     [SerializeField] private GameObject defeatObject;
 
-
     // test
     public RelicItemInfo r;
+
     private void Awake()
     {
         Instance = this;
@@ -38,8 +39,100 @@ public class BattleCharacterManager : MonoBehaviour
         playerCharacterList.Clear();
         enemyCharacterList.Clear();
 
+        // 1. 플레이어 생성
         CreatePlayerCharacters();
+
+        // 2. 적 생성
         CreateEnemyCharacters();
+
+        // 3. 모든 캐릭터 배치 완료 후 장비 스킬 발동
+        TriggerEquipmentSkills();
+
+        // 4. 전투 시작 패시브 발동
+        foreach (CharacterVariable character in playerCharacterList)
+        {
+            if (character == null || character.is_dead)
+                continue;
+
+            character.TriggerPassive(PassiveTriggerType.BattleStart);
+        }
+
+        foreach (CharacterVariable character in enemyCharacterList)
+        {
+            if (character == null || character.is_dead)
+                continue;
+
+            character.TriggerPassive(PassiveTriggerType.BattleStart);
+        }
+    }
+
+    // 장비 효과 발동 함수
+    private void TriggerEquipmentSkills()
+    {
+        foreach (CharacterVariable character in playerCharacterList)
+        {
+            if (character == null || character.is_dead)
+                continue;
+
+            PlayerCharacterVariable player =
+                character as PlayerCharacterVariable;
+
+            if (player == null ||
+                player.originalPlayerCharacterData == null)
+                continue;
+
+            PlayerCharacterData data =
+                player.originalPlayerCharacterData;
+
+            if (data.player_equipment_list == null)
+                continue;
+
+            foreach (EquipmentSlot slot in data.player_equipment_list)
+            {
+                if (slot == null ||
+                    slot.equipment_info == null)
+                    continue;
+
+                EquipmentInfo equipment = slot.equipment_info;
+
+                if (equipment.SkillEntryList == null)
+                    continue;
+
+                foreach (SkillEntry entry in equipment.SkillEntryList)
+                {
+                    if (entry == null ||
+                        entry.effect == null)
+                        continue;
+
+                    // 장비 스킬 실행
+                    CharacterVariable target = player;
+
+                    List<CharacterVariable> randomTargets = EnemyCharacters;
+
+                    SkillContext context = new SkillContext(
+                        player,
+                        target,
+                        randomTargets,
+                        entry,
+                        (PassiveSkill)null
+                    );
+
+                    if (entry.visual != null)
+                    {
+                        entry.visual.Play(
+                            player,
+                            new List<CharacterVariable> { player }
+                        );
+                    }
+
+                    entry.effect.ExecuteEffects(context);
+
+                    Debug.Log(
+                        $"[장비 스킬 발동] {equipment.itemName} / {entry.effect.name}"
+                    );
+                }
+            }
+        }
     }
 
     // =====================================================
@@ -133,6 +226,12 @@ public class BattleCharacterManager : MonoBehaviour
 
         ShuffleDeck(character.deck_card_list);
 
+        // =================================================
+        // 장착 장비 패시브 추가
+        // =================================================
+
+        AddEquipmentPassives(character, data);
+
         if (DataManager.Instance.GetMainData.relicItems.Contains(r))
         {
             character.statContainer.AddBuff(CharacterBuffType.Acceleration, 500);
@@ -161,8 +260,43 @@ public class BattleCharacterManager : MonoBehaviour
         }
 
         return character;
+    }
 
+    // =====================================================
+    // 장착 장비 패시브 추가
+    // =====================================================
 
+    private void AddEquipmentPassives(
+        PlayerCharacterVariable character,
+        PlayerCharacterData data)
+    {
+        if (character == null || data == null)
+            return;
+
+        if (data.player_equipment_list == null)
+            return;
+
+        foreach (EquipmentSlot slot in data.player_equipment_list)
+        {
+            if (slot == null)
+                continue;
+
+            EquipmentInfo equipment = slot.equipment_info;
+
+            if (equipment == null)
+                continue;
+
+            if (equipment.passiveSkillDatas == null)
+                continue;
+
+            foreach (PassiveSkillData passiveData in equipment.passiveSkillDatas)
+            {
+                if (passiveData == null)
+                    continue;
+
+                character.AddPassive(passiveData);
+            }
+        }
     }
 
     // =====================================================
