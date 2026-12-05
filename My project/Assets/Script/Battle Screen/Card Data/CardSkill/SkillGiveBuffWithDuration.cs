@@ -25,5 +25,11 @@ public class SkillGiveBuffWithDuration : SkillType
                 s.RandomChoosedTargets[i].AddPassive(PSD, 1, s.Entry.intValue);
             }
         }
+
+        else if (s.Entry.target == SkillTargetSort.Self)
+        {
+            s.Caster.AddBuff(CBT);
+            s.Caster.AddPassive(PSD, 1, s.Entry.intValue);
+        }
     }
 }
