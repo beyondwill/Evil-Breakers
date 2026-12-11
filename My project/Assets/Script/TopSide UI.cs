@@ -3,6 +3,8 @@ using UnityEngine;
 
 public class TopSideUI : MonoBehaviour
 {
+    public static TopSideUI Instance { get; private set; }
+
     // ==========================================
     // 외부 요소
     // ==========================================
@@ -22,38 +24,27 @@ public class TopSideUI : MonoBehaviour
     [SerializeField] private Transform icons;
     [SerializeField] private IconButton iconButtonPrefab;
 
+
     // ==========================================
     // Unity
     // ==========================================
 
-    private void OnEnable()
+    private void Awake()
     {
-        if (DataManager.Instance == null)
-            return;
-
-        if (DataManager.Instance.GetBattleData == null)
-            return;
-
-        // 시간 변경 이벤트 구독
-        DataManager.Instance.GetBattleData.OnTimeChanged += OnTimeChanged;
+        Instance = this;
     }
 
 
-    private void OnDisable()
+    private void OnEnable()
     {
-        if (DataManager.Instance == null)
-            return;
-
-        if (DataManager.Instance.GetBattleData == null)
-            return;
-
-        // 시간 변경 이벤트 구독 해제
-        DataManager.Instance.GetBattleData.OnTimeChanged -= OnTimeChanged;
+        SubscribeTimeEvent();
     }
 
 
     private void Start()
     {
+        SubscribeTimeEvent();
+
         SetLocationText();
         SetCurrentStateText();
 
@@ -64,16 +55,64 @@ public class TopSideUI : MonoBehaviour
                 .money
                 .ToString();
 
-        // 현재 시간 표시
         RefreshTime();
 
+        Debug.Log(
+            "아이템 개수: " +
+            DataManager.Instance.GetMainData.relicItems.Count
+        );
 
-        Debug.Log("아이템 개수: " + DataManager.Instance.GetMainData.relicItems.Count);
-        for (int i = 0; i < DataManager.Instance.GetMainData.relicItems.Count; i++)
+        for (int i = 0;
+             i < DataManager.Instance.GetMainData.relicItems.Count;
+             i++)
         {
-            IconButton IB = Instantiate(iconButtonPrefab, icons);
-            IB.SetItemData(DataManager.Instance.GetMainData.relicItems[i]);
+            IconButton IB = Instantiate(
+                iconButtonPrefab,
+                icons
+            );
+
+            IB.SetItemData(
+                DataManager.Instance.GetMainData.relicItems[i]
+            );
         }
+    }
+
+
+    private void OnDisable()
+    {
+        UnsubscribeTimeEvent();
+    }
+
+
+    private void OnDestroy()
+    {
+        if (Instance == this)
+        {
+            Instance = null;
+        }
+    }
+
+
+    // ==========================================
+    // 시간 이벤트 구독
+    // ==========================================
+
+    private void SubscribeTimeEvent()
+    {
+        if (TurnManager.Instance == null)
+            return;
+
+        TurnManager.Instance.OnBattleTimeChanged -= OnTimeChanged;
+        TurnManager.Instance.OnBattleTimeChanged += OnTimeChanged;
+    }
+
+
+    private void UnsubscribeTimeEvent()
+    {
+        if (TurnManager.Instance == null)
+            return;
+
+        TurnManager.Instance.OnBattleTimeChanged -= OnTimeChanged;
     }
 
 
@@ -125,11 +164,19 @@ public class TopSideUI : MonoBehaviour
     // 시간
     // ==========================================
 
-    // 현재 BattleData의 시간을 그대로 표시
     public void RefreshTime()
     {
         if (DataManager.Instance == null)
             return;
+
+        if (TurnManager.Instance != null)
+        {
+            SetTimeText(
+                TurnManager.Instance.CurrentBattleTime
+            );
+
+            return;
+        }
 
         SetTimeText(
             DataManager.Instance.GetBattleData.GetTime()
@@ -151,10 +198,8 @@ public class TopSideUI : MonoBehaviour
         int time,
         int changeAmount)
     {
-        // 시간 숫자 갱신
         SetTimeText(time);
 
-        // 실제 시간 변화 연출
         if (changeAmount != 0)
         {
             ShowTimeChange(changeAmount);

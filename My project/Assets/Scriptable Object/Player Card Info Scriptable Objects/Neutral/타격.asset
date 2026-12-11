@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 327a586e37455eb4e8d2172a10120307, type: 3}
+  m_Name: "\uD0C0\uACA9"
+  m_EditorClassIdentifier: 
+  data_code: "\uD0C0\uACA9"
+  characterClass: 5
+  cardType: 1
+  cardTarget: 2
+  cardRarity: 1
+  cardPeriod: 1
+  card_image: {fileID: 21300000, guid: c368884bea243414b8a3065a9cb1d487, type: 3}
+  card_name: "\uD0C0\uACA9"
+  card_cost: 1
+  buy_card_cost: 100
+  sell_card_cost: 50
+  useAccuracy: 1
+  accuracy: 100
+  infoDataList: []
+  card_description: "\uB2E8\uC77C \uB300\uC0C1\uC5D0\uAC8C {DMG20}\uC758 \uD53C\uD574\uB97C
+    \uC90D\uB2C8\uB2E4."
+  useConditions: []
+  specialcardCondition: {fileID: 0}
+  effects:
+  - time: 0
+    visual: {fileID: 11400000, guid: cf5ff3604a947944a8cfe930106493a5, type: 2}
+    effect: {fileID: 11400000, guid: 2674240358de0f24d972b82512535264, type: 2}
+    valueList: 14000000
+    floatValueList: []
+    dataEntity: {fileID: 0}
+    condition: {fileID: 0}
+    AccuracyReset: 0
+  skillEffectEntry:
+  - level: 1
+    SkillEntryList:
+    - visual: {fileID: 11400000, guid: cf5ff3604a947944a8cfe930106493a5, type: 2}
+      effect: {fileID: 11400000, guid: 2a21385849a9735439eb6356084ba2fe, type: 2}
+      intValue: 20
+      target: 1
+  - level: 2
+    SkillEntryList:
+    - visual: {fileID: 0}
+      effect: {fileID: 0}
+      intValue: 0
+      target: 0
+  - level: 3
+    SkillEntryList:
+    - visual: {fileID: 0}
+      effect: {fileID: 0}
+      intValue: 0
+      target: 0
+  skillEffectEntryBonus:
+  - level: 0
+    SkillEntryList: []

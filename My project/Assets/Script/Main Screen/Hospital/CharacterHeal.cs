@@ -1,4 +1,3 @@
-
 using System;
 using TMPro;
 using UnityEngine;
@@ -22,6 +21,7 @@ public class CharacterHeal : MonoBehaviour
 
     private bool isHealing;
 
+
     // ========================================
     // 캐릭터 설정
     // ========================================
@@ -42,6 +42,7 @@ public class CharacterHeal : MonoBehaviour
         UpdateUI();
     }
 
+
     // ========================================
     // 클릭
     // ========================================
@@ -53,6 +54,7 @@ public class CharacterHeal : MonoBehaviour
 
         onSelected?.Invoke(characterData);
     }
+
 
     // ========================================
     // UI 갱신
@@ -68,30 +70,44 @@ public class CharacterHeal : MonoBehaviour
         int maxHP = (int)characterData.player_character_info
             .GetStatValue(CharacterBaseStatType.MaxHealth);
 
+        // 이름
         if (characterName != null)
         {
             characterName.text =
                 characterData.player_character_info.character_name;
         }
 
+        // 체력 텍스트
         if (healthText != null)
         {
             healthText.text = $"{currentHP} / {maxHP}";
         }
 
+        // 체력 슬라이더
         if (healthSlider != null)
         {
             healthSlider.maxValue = maxHP;
             healthSlider.value = currentHP;
         }
 
+        // 상태 텍스트
         if (statusText != null)
         {
-            statusText.text = isHealing
-                ? "치료 중"
-                : "부상";
+            if (isHealing)
+            {
+                statusText.text = "치료 중";
+            }
+            else if (currentHP < maxHP)
+            {
+                statusText.text = "부상";
+            }
+            else
+            {
+                statusText.text = "정상";
+            }
         }
     }
+
 
     // ========================================
     // 선택 색상 변경
@@ -111,8 +127,14 @@ public class CharacterHeal : MonoBehaviour
 
         characterIcon.SetSelected(selected);
 
-        hospitalBox.color = selected ? Color.gray : Color.white;
+        if (hospitalBox != null)
+        {
+            hospitalBox.color = selected
+                ? Color.gray
+                : Color.white;
+        }
     }
+
 
     // ========================================
     // 치료 상태 변경
@@ -123,6 +145,7 @@ public class CharacterHeal : MonoBehaviour
         isHealing = healing;
         UpdateUI();
     }
+
 
     // ========================================
     // 데이터 반환

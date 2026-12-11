@@ -25,9 +25,10 @@ MonoBehaviour:
   sell_card_cost: 150
   useAccuracy: 1
   accuracy: 95
+  infoDataList: []
   card_description: "\uC591\uC758 \uD798\uC744 \uB2F4\uC740 \uBD80\uCC44\uB97C \uD06C\uAC8C
     \uD718\uB458\uB7EC \uB79C\uB364\uD55C \uC801\uAD70 \uB450 \uBA85\uC5D0\uAC8C
-    n\uC758 \uD53C\uD574\uB97C \uC785\uD799\uB2C8\uB2E4."
+    {DMG50}\uC758 \uD53C\uD574\uB97C \uC785\uD799\uB2C8\uB2E4."
   useConditions: []
   specialcardCondition: {fileID: 0}
   effects:
@@ -47,3 +48,5 @@ MonoBehaviour:
     dataEntity: {fileID: 0}
     condition: {fileID: 0}
     AccuracyReset: 1
+  skillEffectEntry: []
+  skillEffectEntryBonus: []

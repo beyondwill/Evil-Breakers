@@ -1,3 +1,5 @@
+
+using System;
 using System.Collections.Generic;
 using UnityEngine;
 using DG.Tweening;
@@ -16,11 +18,29 @@ public class TurnManager : MonoBehaviour
 
     private Tween turnDelayTween;
 
-    // 현재 턴 종료 처리 중인지
     private bool isEndingTurn;
 
-    // 현재 턴이 Stun 때문에 스킵된 턴인지
     private bool isCurrentTurnStunned;
+
+
+    // =========================================================
+    // Battle Data
+    // =========================================================
+
+    private int initialBattleTime;
+    private int currentBattleTime;
+
+    private int initialBattleHorror;
+    private int currentBattleHorror;
+
+    private bool isBattleDataInitialized;
+    private bool isBattleDataCommitted;
+
+    public int CurrentBattleTime => currentBattleTime;
+
+    public int CurrentBattleHorror => currentBattleHorror;
+
+    public event Action<int, int> OnBattleTimeChanged;
 
 
     // =========================================================
@@ -80,6 +100,8 @@ public class TurnManager : MonoBehaviour
         isEndingTurn = false;
         isCurrentTurnStunned = false;
 
+        InitializeBattleData();
+
         CreateTurnOrder();
 
         CurrentRound = 1;
@@ -99,6 +121,110 @@ public class TurnManager : MonoBehaviour
                     StartTurn();
                 }
             );
+    }
+
+
+    // =========================================================
+    // Initialize Battle Data
+    // =========================================================
+
+    private void InitializeBattleData()
+    {
+        if (DataManager.Instance == null)
+        {
+            Debug.LogError(
+                "TurnManager : DataManager가 없습니다."
+            );
+
+            isBattleDataInitialized = false;
+            return;
+        }
+
+        BattleData battleData =
+            DataManager.Instance.GetBattleData;
+
+        if (battleData == null)
+        {
+            Debug.LogError(
+                "TurnManager : BattleData가 없습니다."
+            );
+
+            isBattleDataInitialized = false;
+            return;
+        }
+
+        // 원본 데이터에서 초기값 복사
+        initialBattleTime = battleData.GetTime();
+        currentBattleTime = initialBattleTime;
+
+        initialBattleHorror = battleData.GetHorror();
+        currentBattleHorror = initialBattleHorror;
+
+        isBattleDataInitialized = true;
+        isBattleDataCommitted = false;
+
+        Debug.Log(
+            $"[전투 데이터 초기화] " +
+            $"시간 : {currentBattleTime} / " +
+            $"공포 : {currentBattleHorror}"
+        );
+
+        // 초기 시간 UI 갱신
+        OnBattleTimeChanged?.Invoke(
+            currentBattleTime,
+            0
+        );
+    }
+
+
+    // =========================================================
+    // Commit Battle Data
+    // =========================================================
+
+    public void CommitBattleData()
+    {
+        if (!isBattleDataInitialized)
+            return;
+
+        if (isBattleDataCommitted)
+            return;
+
+        if (DataManager.Instance == null)
+            return;
+
+        BattleData battleData =
+            DataManager.Instance.GetBattleData;
+
+        if (battleData == null)
+            return;
+
+        // =========================================
+        // 전투 중 소모한 시간 반영
+        // =========================================
+
+        int timeDifference =
+            initialBattleTime - currentBattleTime;
+
+        if (timeDifference > 0)
+        {
+            battleData.ReduceTime(timeDifference);
+        }
+
+        // =========================================
+        // 전투 중 변경된 공포 지수 최종값 반영
+        // =========================================
+
+        battleData.SetHorror(
+            currentBattleHorror
+        );
+
+        isBattleDataCommitted = true;
+
+        Debug.Log(
+            $"[전투 데이터 저장] " +
+            $"시간 : {battleData.GetTime()} / " +
+            $"공포 : {battleData.GetHorror()}"
+        );
     }
 
 
@@ -132,7 +258,11 @@ public class TurnManager : MonoBehaviour
         );
 
         turnOrderList.Sort(
-            (a, b) => (b.AttackOrder + b.statContainer.GetBuff(CharacterBuffType.Acceleration)).CompareTo(a.AttackOrder + a.statContainer.GetBuff(CharacterBuffType.Acceleration))
+            (a, b) =>
+                (b.AttackOrder + b.statContainer.GetBuff(CharacterBuffType.Acceleration))
+                .CompareTo(
+                    a.AttackOrder + a.statContainer.GetBuff(CharacterBuffType.Acceleration)
+                )
         );
 
         currentTurnIndex = 0;
@@ -157,16 +287,10 @@ public class TurnManager : MonoBehaviour
         isEndingTurn = false;
         isCurrentTurnStunned = false;
 
-        // 실제 플레이어 턴일 때만 켠다.
         if (turnEndButton != null)
         {
             turnEndButton.SetActive(false);
         }
-
-
-        // -----------------------------------------------------
-        // 턴 목록 확인
-        // -----------------------------------------------------
 
         if (turnOrderList == null ||
             turnOrderList.Count == 0)
@@ -175,27 +299,16 @@ public class TurnManager : MonoBehaviour
             return;
         }
 
-
-        // -----------------------------------------------------
-        // Index 보정
-        // -----------------------------------------------------
-
         if (currentTurnIndex < 0)
         {
             currentTurnIndex = 0;
         }
-
 
         if (currentTurnIndex >= turnOrderList.Count)
         {
             EndRound();
             return;
         }
-
-
-        // -----------------------------------------------------
-        // 죽은 캐릭터 건너뛰기
-        // -----------------------------------------------------
 
         while (
             currentTurnIndex < turnOrderList.Count &&
@@ -207,32 +320,20 @@ public class TurnManager : MonoBehaviour
             currentTurnIndex++;
         }
 
-
-        // -----------------------------------------------------
-        // 이번 턴 캐릭터 없음
-        // -----------------------------------------------------
-
         if (currentTurnIndex >= turnOrderList.Count)
         {
             EndRound();
             return;
         }
 
-
-        // -----------------------------------------------------
-        // 현재 캐릭터 설정
-        // -----------------------------------------------------
-
         CurrentCharacter =
             turnOrderList[currentTurnIndex];
-
 
         if (CurrentCharacter == null)
         {
             EndRound();
             return;
         }
-
 
         Debug.Log(
             "현재 턴 : " +
@@ -243,10 +344,7 @@ public class TurnManager : MonoBehaviour
             PassiveTriggerType.TurnStart
         );
 
-        // =====================================================
         // Turn Order UI
-        // =====================================================
-
         if (TurnOrderUIManager.Instance != null)
         {
             TurnOrderUIManager.Instance.SetCurrentTurn(
@@ -254,14 +352,8 @@ public class TurnManager : MonoBehaviour
             );
         }
 
-
-        // =====================================================
         // Character View 현재 턴 표시
-        // =====================================================
-
-        foreach (
-            CharacterVariable character
-            in turnOrderList)
+        foreach (CharacterVariable character in turnOrderList)
         {
             if (character == null)
                 continue;
@@ -274,11 +366,7 @@ public class TurnManager : MonoBehaviour
             );
         }
 
-
-        // =====================================================
         // Player / Enemy 턴 표시
-        // =====================================================
-
         if (CurrentCharacter.is_player_character)
         {
             if (PlayerTurn != null)
@@ -294,16 +382,11 @@ public class TurnManager : MonoBehaviour
             }
         }
 
-
-        // =====================================================
         // Stun 확인
-        // =====================================================
-
         int stunCount =
             (int)CurrentCharacter.statContainer.GetBuff(
                 CharacterBuffType.Stun
             );
-
 
         Debug.Log(
             "[TURN START CHECK] " +
@@ -312,7 +395,6 @@ public class TurnManager : MonoBehaviour
             stunCount
         );
 
-
         if (stunCount > 0)
         {
             Debug.Log(
@@ -320,33 +402,14 @@ public class TurnManager : MonoBehaviour
                 " : Stun으로 이번 턴 행동을 건너뜁니다."
             );
 
-
-            // -------------------------------------------------
-            // 중요
-            //
-            // 여기서는 Stun을 제거하지 않는다.
-            //
-            // 캐릭터의 턴은 정상적으로 시작되었고
-            // 현재 턴 UI도 표시된 상태로 유지한다.
-            // -------------------------------------------------
-
             isCurrentTurnStunned = true;
-
-
-            // -------------------------------------------------
-            // 행동하지 않고 턴 종료
-            // -------------------------------------------------
 
             EndCurrentTurn();
 
             return;
         }
 
-
-        // =====================================================
         // 실제 턴 시작
-        // =====================================================
-
         if (CurrentCharacter.is_player_character)
         {
             StartPlayerTurn();
@@ -369,22 +432,18 @@ public class TurnManager : MonoBehaviour
             BattleUIManager.Instance.ResetTurnObjects();
         }
 
-
         if (PlayerTurn != null)
         {
             PlayerTurn.SetActive(true);
         }
-
 
         if (turnEndButton != null)
         {
             turnEndButton.SetActive(true);
         }
 
-
         PlayerCharacterVariable player =
             CurrentCharacter as PlayerCharacterVariable;
-
 
         if (player == null)
         {
@@ -396,12 +455,10 @@ public class TurnManager : MonoBehaviour
             return;
         }
 
-
         Debug.Log(
             "플레이어 턴 : " +
             player.character_info.character_name
         );
-
 
         if (CardManager.Instance == null)
         {
@@ -413,15 +470,12 @@ public class TurnManager : MonoBehaviour
             return;
         }
 
-
         CardManager.Instance.SetCurrentCharacter(
             player
         );
 
-
         player.current_energy =
             player.MaxEnergy;
-
 
         CardManager.Instance.DrawStartHand(5);
     }
@@ -438,12 +492,10 @@ public class TurnManager : MonoBehaviour
             EnemyTurn.SetActive(true);
         }
 
-
         if (turnEndButton != null)
         {
             turnEndButton.SetActive(false);
         }
-
 
         if (CurrentCharacter == null)
         {
@@ -454,16 +506,13 @@ public class TurnManager : MonoBehaviour
             return;
         }
 
-
         Debug.Log(
             "적 AI 실행 : " +
             CurrentCharacter.character_info.character_name
         );
 
-
         EnemyCharacterVariable enemy =
             CurrentCharacter as EnemyCharacterVariable;
-
 
         if (enemy == null)
         {
@@ -475,9 +524,7 @@ public class TurnManager : MonoBehaviour
             return;
         }
 
-
         KillTurnTween();
-
 
         turnDelayTween =
             DOVirtual.DelayedCall(
@@ -490,12 +537,10 @@ public class TurnManager : MonoBehaviour
                         return;
                     }
 
-
                     if (CurrentCharacter != enemy)
                     {
                         return;
                     }
-
 
                     if (BattleCharacterManager.Instance == null)
                     {
@@ -505,7 +550,6 @@ public class TurnManager : MonoBehaviour
 
                         return;
                     }
-
 
                     BattleCharacterManager.Instance.EnemyTurn(
                         enemy
@@ -530,34 +574,17 @@ public class TurnManager : MonoBehaviour
             $"isEndingTurn = {isEndingTurn}"
         );
 
-
-        // -----------------------------------------------------
-        // 이미 종료 중이면 무시
-        // -----------------------------------------------------
-
         if (isEndingTurn)
         {
             return;
         }
 
-
         isEndingTurn = true;
-
-
-        // -----------------------------------------------------
-        // 기존 Enemy AI / Turn Tween 제거
-        // -----------------------------------------------------
 
         KillTurnTween();
 
-
-        // -----------------------------------------------------
-        // 종료할 캐릭터 저장
-        // -----------------------------------------------------
-
         CharacterVariable endCharacter =
             CurrentCharacter;
-
 
         if (endCharacter == null)
         {
@@ -570,11 +597,6 @@ public class TurnManager : MonoBehaviour
             return;
         }
 
-
-        // -----------------------------------------------------
-        // 플레이어 손패 버리기
-        // -----------------------------------------------------
-
         if (endCharacter.is_player_character)
         {
             if (CardManager.Instance != null)
@@ -582,11 +604,6 @@ public class TurnManager : MonoBehaviour
                 CardManager.Instance.DiscardHand();
             }
         }
-
-
-        // -----------------------------------------------------
-        // Turn Object 이동
-        // -----------------------------------------------------
 
         turnDelayTween =
             DOVirtual.DelayedCall(
@@ -598,19 +615,12 @@ public class TurnManager : MonoBehaviour
                         BattleUIManager.Instance.MoveTurnObjects();
                     }
 
-
-                    // -------------------------------------------------
-                    // 실제 턴 종료
-                    // -------------------------------------------------
-
                     turnDelayTween =
                         DOVirtual.DelayedCall(
                             1f,
                             () =>
                             {
-                                FinishTurn(
-                                    endCharacter
-                                );
+                                FinishTurn(endCharacter);
                             }
                         );
                 }
@@ -635,29 +645,11 @@ public class TurnManager : MonoBehaviour
             return;
         }
 
+        Debug.Log(
+            $"[HORROR] 턴 종료 → 현재 전투 공포 : {currentBattleHorror}"
+        );
 
-        // =====================================================
-        // 공포 증가
-        // =====================================================
-
-        if (DataManager.Instance != null)
-        {
-            BattleData battleData =
-                DataManager.Instance.GetBattleData;
-
-            if (battleData != null)
-            {
-                Debug.Log(
-                    $"[HORROR] 턴 종료 → 공포 +10 / 현재 공포 : {battleData.GetHorror()}"
-                );
-            }
-        }
-
-
-        // =====================================================
         // Stun 턴이었다면 여기서 Stun 1회 소모
-        // =====================================================
-
         if (isCurrentTurnStunned)
         {
             Debug.Log(
@@ -673,17 +665,11 @@ public class TurnManager : MonoBehaviour
             isCurrentTurnStunned = false;
         }
 
-
-        // =====================================================
-        // 현재 캐릭터 다음의 살아있는 캐릭터 찾기
-        // =====================================================
-
+        // 다음 살아있는 캐릭터 찾기
         int oldIndex =
             turnOrderList.IndexOf(endCharacter);
 
-
         CharacterVariable nextCharacter = null;
-
 
         if (oldIndex >= 0)
         {
@@ -695,25 +681,17 @@ public class TurnManager : MonoBehaviour
                 CharacterVariable character =
                     turnOrderList[i];
 
-
                 if (character == null)
                     continue;
 
-
                 if (character.is_dead)
                     continue;
-
 
                 nextCharacter = character;
 
                 break;
             }
         }
-
-
-        // =====================================================
-        // Debug
-        // =====================================================
 
         Debug.Log(
             "[TURN FINISH] " +
@@ -731,11 +709,6 @@ public class TurnManager : MonoBehaviour
             )
         );
 
-
-        // =====================================================
-        // Turn Order UI 제거
-        // =====================================================
-
         if (TurnOrderUIManager.Instance != null)
         {
             TurnOrderUIManager.Instance.RemoveCharacter(
@@ -743,28 +716,16 @@ public class TurnManager : MonoBehaviour
             );
         }
 
-
-        // =====================================================
-        // 죽은 캐릭터 제거
-        // =====================================================
-
         RemoveDeadCharacters();
-
-
-        // =====================================================
-        // 다음 캐릭터가 존재
-        // =====================================================
 
         if (nextCharacter != null)
         {
             int nextIndex =
                 turnOrderList.IndexOf(nextCharacter);
 
-
             if (nextIndex >= 0)
             {
                 currentTurnIndex = nextIndex;
-
 
                 Debug.Log(
                     "[TURN NEXT] " +
@@ -774,9 +735,7 @@ public class TurnManager : MonoBehaviour
                     currentTurnIndex
                 );
 
-
                 isEndingTurn = false;
-
 
                 StartTurn();
 
@@ -784,21 +743,14 @@ public class TurnManager : MonoBehaviour
             }
         }
 
-
-        // =====================================================
-        // 다음 캐릭터가 없다면 라운드 종료
-        // =====================================================
-
         Debug.Log(
             "[TURN END] 다음 캐릭터 없음 → 라운드 종료"
         );
-
 
         isEndingTurn = false;
 
         EndRound();
     }
-
 
 
     // =========================================================
@@ -816,10 +768,28 @@ public class TurnManager : MonoBehaviour
 
         CurrentRound++;
 
-        DataManager.Instance.GetBattleData.ReduceTime(1);
+        // 전투 중 로컬 시간 감소
+        int previousTime = currentBattleTime;
+
+        currentBattleTime--;
+
+        // 전투 중 로컬 공포 증가
+        currentBattleHorror += 10;
+
+        Debug.Log(
+            $"[ROUND END] " +
+            $"Round : {CurrentRound} / " +
+            $"Time : {currentBattleTime} / " +
+            $"Horror : {currentBattleHorror}"
+        );
+
+        // 시간 UI 갱신
+        OnBattleTimeChanged?.Invoke(
+            currentBattleTime,
+            currentBattleTime - previousTime
+        );
 
         CreateTurnOrder();
-
 
         if (BattleUIManager.Instance != null)
         {
@@ -827,8 +797,6 @@ public class TurnManager : MonoBehaviour
                 CurrentRound
             );
         }
-
-        DataManager.Instance.GetBattleData.AddHorror(10);
 
         turnDelayTween =
             DOVirtual.DelayedCall(
@@ -865,14 +833,11 @@ public class TurnManager : MonoBehaviour
         if (character == null)
             return;
 
-
         if (character.is_dead)
             return;
 
-
         if (turnOrderList.Contains(character))
             return;
-
 
         turnOrderList.Add(character);
     }
@@ -887,7 +852,6 @@ public class TurnManager : MonoBehaviour
     {
         if (character == null)
             return;
-
 
         if (TurnOrderUIManager.Instance != null)
         {
@@ -910,7 +874,6 @@ public class TurnManager : MonoBehaviour
             turnDelayTween.Kill();
         }
 
-
         turnDelayTween = null;
     }
 
@@ -928,12 +891,10 @@ public class TurnManager : MonoBehaviour
 
         CurrentCharacter = null;
 
-
         if (turnEndButton != null)
         {
             turnEndButton.SetActive(false);
         }
-
 
         Debug.Log(
             "전투 종료"

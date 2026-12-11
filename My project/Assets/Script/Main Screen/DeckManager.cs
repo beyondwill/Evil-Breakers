@@ -1,3 +1,4 @@
+
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -79,9 +80,7 @@ public class DeckManager : MonoBehaviour
     {
         yield return null;
 
-
         show_and_hide.SetActive(false);
-
 
         ShowPlayerCharacter();
     }
@@ -94,7 +93,6 @@ public class DeckManager : MonoBehaviour
     public void ShowInit()
     {
         show_and_hide.SetActive(false);
-
 
         ShowPlayerCharacter();
     }
@@ -260,15 +258,13 @@ public class DeckManager : MonoBehaviour
                 .storage_cards_list;
 
 
-        int neutralCardCount = 0;
-
-
         foreach (CardAndLevel CAL in storageDeck)
         {
-            if (CAL == null)
+            if (CAL == null || CAL.cardData == null)
                 continue;
 
             CardData card = CAL.cardData;
+
 
             // -------------------------------------------------
             // 직업 카드
@@ -289,12 +285,7 @@ public class DeckManager : MonoBehaviour
             if (card.characterClass ==
                 CharacterClass.Neutral)
             {
-                if (neutralCardCount < 2)
-                {
-                    filteredStorageCards.Add(CAL);
-
-                    neutralCardCount++;
-                }
+                filteredStorageCards.Add(CAL);
             }
         }
 
@@ -364,7 +355,6 @@ public class DeckManager : MonoBehaviour
                     need_more_cards.SetActive(true);
                 }
 
-
                 return;
             }
 
@@ -382,7 +372,6 @@ public class DeckManager : MonoBehaviour
             // -------------------------------------------------
 
             playerDeck.Remove(card);
-
 
             storageDeck.Add(card);
         }
@@ -425,7 +414,6 @@ public class DeckManager : MonoBehaviour
             // -------------------------------------------------
 
             storageDeck.Remove(card);
-
 
             playerDeck.Add(card);
         }

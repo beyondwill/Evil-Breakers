@@ -198,6 +198,9 @@ public class MapManager : MonoBehaviour
             return;
 
         DataManager.Instance.GetBattleData.ReduceTime(1);
+
+        topSideUI.RefreshTime();
+
         timeText.TextInit(-1);
 
         isMoving = true;

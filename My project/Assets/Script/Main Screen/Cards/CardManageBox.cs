@@ -246,6 +246,18 @@ public class CardManageBox : MonoBehaviour
         if (cardList == null)
             return;
 
+        Debug.Log($"[ShowCards 호출] 전달받은 전체 카드 수: {cardList.Count}");
+
+        foreach (CardAndLevel card in cardList)
+        {
+            if (card == null || card.cardData == null)
+                continue;
+
+            Debug.Log(
+                $"[전달 카드] {card.cardData.card_name} / " +
+                $"{card.cardData.characterClass}"
+            );
+        }
 
         cards = cardList;
 
@@ -349,56 +361,46 @@ public class CardManageBox : MonoBehaviour
 
             if (card == null)
             {
-                Debug.LogError("카드 리스트에 null 카드 존재");
+                Debug.LogError($"[{i}] CardAndLevel이 null");
                 continue;
             }
 
+            if (card.cardData == null)
+            {
+                Debug.LogError($"[{i}] CardData가 null");
+                continue;
+            }
+
+            Debug.Log(
+                $"[{i}] {card.cardData.card_name} / " +
+                $"직업: {card.cardData.characterClass} / " +
+                $"필터 통과: {IsCardMatchFilter(card.cardData)}"
+            );
 
             if (!IsCardMatchFilter(card.cardData))
                 continue;
 
+            GameObject newCard = Instantiate(
+                card_prefab,
+                card_content.transform
+            );
 
-            GameObject newCard =
-                Instantiate(
-                    card_prefab,
-                    card_content.transform
-                );
-
-
-            // =====================================================
-            // CardView
-            // =====================================================
-
-            CardView view =
-                newCard.GetComponent<CardView>();
-
+            CardView view = newCard.GetComponent<CardView>();
 
             if (view != null)
-            {
                 view.CardInit(card);
-            }
-
-
-            // =====================================================
-            // CardInteraction
-            // =====================================================
 
             CardInteraction cardInteraction =
                 newCard.GetComponent<CardInteraction>();
 
-
             if (cardInteraction != null)
             {
-                cardInteraction.Init(
-                    card,
-                    currentInteraction
-                );
-
-
-                // 원본 리스트의 실제 인덱스
+                cardInteraction.Init(card, currentInteraction);
                 cardInteraction.SetDeckIndex(i);
             }
         }
+
+        Debug.Log($"최종 생성된 카드 UI 개수: {card_content.transform.childCount}");
     }
 
 

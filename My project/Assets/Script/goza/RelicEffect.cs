@@ -10,5 +10,6 @@ public class MoreTimeEffect : ItemEffect
     public override void Execute()
     {
         DataManager.Instance.GetBattleData.AddTime(timeValue);
+        TopSideUI.Instance.RefreshTime();
     }
 }

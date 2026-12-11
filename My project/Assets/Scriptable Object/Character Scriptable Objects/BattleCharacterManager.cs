@@ -66,7 +66,10 @@ public class BattleCharacterManager : MonoBehaviour
         }
     }
 
-    // 장비 효과 발동 함수
+    // =====================================================
+    // 장비 효과 발동
+    // =====================================================
+
     private void TriggerEquipmentSkills()
     {
         foreach (CharacterVariable character in playerCharacterList)
@@ -104,7 +107,6 @@ public class BattleCharacterManager : MonoBehaviour
                         entry.effect == null)
                         continue;
 
-                    // 장비 스킬 실행
                     CharacterVariable target = player;
 
                     List<CharacterVariable> randomTargets = EnemyCharacters;
@@ -234,7 +236,10 @@ public class BattleCharacterManager : MonoBehaviour
 
         if (DataManager.Instance.GetMainData.relicItems.Contains(r))
         {
-            character.statContainer.AddBuff(CharacterBuffType.Acceleration, 500);
+            character.statContainer.AddBuff(
+                CharacterBuffType.Acceleration,
+                500
+            );
         }
 
         if (data.player_character_info.initBuffList != null)
@@ -361,10 +366,8 @@ public class BattleCharacterManager : MonoBehaviour
                 index
             );
 
-        // 최대 체력 초기화
         enemy.current_health = enemy.max_health;
 
-        // 초기 버프 적용
         if (info.initBuffList != null)
         {
             foreach (CharacterBuffValue buff in info.initBuffList)
@@ -421,6 +424,9 @@ public class BattleCharacterManager : MonoBehaviour
 
     private void CheckBattleResult()
     {
+        if (battleEnded)
+            return;
+
         if (IsAllEnemyDead())
         {
             EndBattle(true);
@@ -468,64 +474,92 @@ public class BattleCharacterManager : MonoBehaviour
 
         battleEnded = true;
 
-        DataManager.Instance
-            .GetBattleData
-            .leftRewards
-            .Add(item1);
-
-        DataManager.Instance
-            .GetBattleData
-            .leftRewards
-            .Add(item2);
-
-        DataManager.Instance
-            .GetBattleData
-            .leftRewards
-            .Add(item3);
-
-        DataManager.Instance
-            .GetAllData
-            .current_state = CurrentState.BattleEnd;
-
-        DataManager.Instance
-            .GetBattleData
-            .enemyCharacterList
-            .Clear();
-
-        foreach (PlayerCharacterVariable PCV in playerCharacterList)
-        {
-            if (PCV.originalPlayerCharacterData != null)
-            {
-                PCV.originalPlayerCharacterData.current_health =
-                    (int)PCV.current_health;
-            }
-        }
-
-        DataManager.Instance.SaveData();
-
         if (win)
         {
+            // ==========================================
+            // 승리 보상 추가
+            // ==========================================
+
+            DataManager.Instance.GetBattleData.leftRewards.Add(item1);
+            DataManager.Instance.GetBattleData.leftRewards.Add(item2);
+            DataManager.Instance.GetBattleData.leftRewards.Add(item3);
+
+            // ==========================================
+            // 전투 상태 변경
+            // ==========================================
+
+            DataManager.Instance.GetAllData.current_state =
+                CurrentState.BattleEnd;
+
+            // ==========================================
+            // 적 데이터 정리
+            // ==========================================
+
+            DataManager.Instance.GetBattleData.enemyCharacterList.Clear();
+
+            // ==========================================
+            // 캐릭터 체력 반영
+            // ==========================================
+
+            foreach (PlayerCharacterVariable PCV in playerCharacterList)
+            {
+                if (PCV.originalPlayerCharacterData != null)
+                {
+                    PCV.originalPlayerCharacterData.current_health =
+                        (int)PCV.current_health;
+                }
+            }
+
+            // ==========================================
+            // 전투 시간 및 공포 반영
+            // ==========================================
+
+            if (TurnManager.Instance != null)
+            {
+                TurnManager.Instance.CommitBattleData();
+            }
+
+            // ==========================================
+            // 데이터 저장
+            // ==========================================
+
+            DataManager.Instance.SaveData();
+
             victoryObject.SetActive(true);
 
-            DOVirtual.DelayedCall(
-                2f,
-                () =>
-                {
-                    SceneManager.LoadScene("Map Scene");
-                }
-            );
+            DOVirtual.DelayedCall(2f, () =>
+                SceneManager.LoadScene("Map Scene"));
         }
         else
         {
-            // defeatObject.SetActive(true);
+            // ==========================================
+            // 패배 시 데이터 변경 및 저장하지 않음
+            // ==========================================
 
-            DOVirtual.DelayedCall(
-                1f,
-                () =>
+            DOVirtual.DelayedCall(1f, () =>
+            {
+                if (GameOverManager.Instance != null)
                 {
                     GameOverManager.Instance.GameOver2();
                 }
-            );
+            });
+        }
+    }
+
+    // =====================================================
+    // 패배 시 캐릭터 체력 반영
+    // 종료하기 버튼에서 호출
+    // =====================================================
+
+    public void SaveDefeatCharacterHealth()
+    {
+        foreach (PlayerCharacterVariable PCV in playerCharacterList)
+        {
+            if (PCV == null || PCV.originalPlayerCharacterData == null)
+                continue;
+
+            PCV.originalPlayerCharacterData.current_health =
+                (int)PCV.current_health;
         }
     }
 
@@ -541,8 +575,6 @@ public class BattleCharacterManager : MonoBehaviour
         if (enemy.is_dead)
             return;
 
-        // 카드 선택
-        // next_card가 이미 지정되어 있다면 랜덤 카드를 뽑지 않는다.
         if (enemy.next_card == null)
         {
             enemy.ChooseRandomCard();
@@ -612,13 +644,11 @@ public class BattleCharacterManager : MonoBehaviour
             return;
         }
 
-        // Target
         CharacterVariable target = null;
 
         CardTarget targetType =
             card.original_card_info.cardTarget;
 
-        // None = 자기 자신
         if (targetType == CardTarget.None)
         {
             target = enemy;
@@ -642,7 +672,6 @@ public class BattleCharacterManager : MonoBehaviour
             }
         }
 
-        // Target List
         List<CharacterVariable> targets = new List<CharacterVariable>();
 
         if (target != null)
@@ -650,14 +679,12 @@ public class BattleCharacterManager : MonoBehaviour
             targets.Add(target);
         }
 
-        // 스킬 이름
         enemySkillName.gameObject.SetActive(true);
 
         enemySkillName.Init(
             card.original_card_info.card_name
         );
 
-        // 0.8초 후 실제 효과
         DOVirtual.DelayedCall(
             0.8f,
             () =>
@@ -668,7 +695,6 @@ public class BattleCharacterManager : MonoBehaviour
                 if (TurnManager.Instance.CurrentCharacter != enemy)
                     return;
 
-                // 카드 효과 Sequence
                 Sequence sequence = DOTween.Sequence();
 
                 foreach (CardEffectEntry entry in card.original_card_info.effects)
@@ -676,13 +702,10 @@ public class BattleCharacterManager : MonoBehaviour
                     if (entry == null)
                         continue;
 
-                    // Effect Time
                     sequence.AppendInterval(entry.time);
 
-                    // Visual + Effect
                     sequence.AppendCallback(() =>
                     {
-                        // Visual
                         if (entry.visual != null)
                         {
                             entry.visual.Play(
@@ -691,7 +714,6 @@ public class BattleCharacterManager : MonoBehaviour
                             );
                         }
 
-                        // Effect
                         if (entry.effect != null)
                         {
                             entry.effect.Execute(
@@ -704,13 +726,11 @@ public class BattleCharacterManager : MonoBehaviour
                     });
                 }
 
-                // 모든 Effect 종료
                 sequence.OnComplete(() =>
                 {
                     if (enemy == null)
                         return;
 
-                    // 로그
                     if (target != null)
                     {
                         Debug.Log(
@@ -730,13 +750,11 @@ public class BattleCharacterManager : MonoBehaviour
                         );
                     }
 
-                    // 새로 지정된 카드가 있다면 유지
                     if (enemy.next_card == card)
                     {
                         enemy.next_card = null;
                     }
 
-                    // 턴 종료
                     TurnManager.Instance.EndCurrentTurn();
                 });
 
@@ -759,7 +777,6 @@ public class BattleCharacterManager : MonoBehaviour
         List<CharacterVariable> targetList =
             new List<CharacterVariable>();
 
-        // Enemy: 적 입장에서 Enemy = 플레이어
         if (targetType == CardTarget.Enemy)
         {
             foreach (CharacterVariable player in playerCharacterList)
@@ -770,8 +787,6 @@ public class BattleCharacterManager : MonoBehaviour
                 targetList.Add(player);
             }
         }
-
-        // Ally: 적 입장에서 Ally = 적
         else if (targetType == CardTarget.Ally)
         {
             foreach (CharacterVariable ally in enemyCharacterList)
@@ -782,8 +797,6 @@ public class BattleCharacterManager : MonoBehaviour
                 targetList.Add(ally);
             }
         }
-
-        // Any: 플레이어 + 적
         else if (targetType == CardTarget.Any)
         {
             foreach (CharacterVariable player in playerCharacterList)
@@ -803,11 +816,9 @@ public class BattleCharacterManager : MonoBehaviour
             }
         }
 
-        // 대상 없음
         if (targetList.Count == 0)
             return null;
 
-        // 랜덤 선택
         int randomIndex = Random.Range(0, targetList.Count);
 
         return targetList[randomIndex];

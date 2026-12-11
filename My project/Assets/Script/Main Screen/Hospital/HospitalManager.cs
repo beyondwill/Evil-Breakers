@@ -16,7 +16,6 @@ public class HospitalManager : MonoBehaviour
     [SerializeField] private Color highlightColor = Color.yellow;
     [SerializeField] private Color selectedColor = Color.gray;
 
-    // 전체 캐릭터 목록
     private List<PlayerCharacterData> characterList =
         new List<PlayerCharacterData>();
 
@@ -42,8 +41,6 @@ public class HospitalManager : MonoBehaviour
 
     private void Initialize()
     {
-        //Debug.Log("[Hospital] 초기화 시작");
-
         if (hospitalSlotIcons == null ||
             hospitalSlotIcons.Length == 0)
         {
@@ -65,24 +62,19 @@ public class HospitalManager : MonoBehaviour
             return;
         }
 
-        // 슬롯 배열 초기화
         hospitalCharacters =
             new PlayerCharacterData[hospitalSlotIcons.Length];
 
-        // 캐릭터 데이터 가져오기
         characterList.Clear();
 
         characterList.AddRange(
             DataManager.Instance.GetAllData.main_data.player_character_data_list
         );
 
-        // 초기 상태에서는 모든 슬롯 이벤트 제거
         ResetSlotColors();
 
-        // 오른쪽 캐릭터 목록 생성
         CreateCharacterList();
 
-        // 왼쪽 슬롯 갱신
         RefreshHospitalSlots();
 
         Debug.Log("[Hospital] 초기화 완료");
@@ -136,12 +128,10 @@ public class HospitalManager : MonoBehaviour
             $"[Hospital] 캐릭터 선택: {character.player_character_info.character_name}"
         );
 
-        // 기존 슬롯 이벤트 제거
         ResetSlotColors();
 
         selectedCharacter = character;
 
-        // 오른쪽 선택 색상 갱신
         foreach (CharacterHeal ui in characterUIList)
         {
             bool isSelected =
@@ -154,10 +144,9 @@ public class HospitalManager : MonoBehaviour
             );
         }
 
-        // 치료가 필요한 캐릭터이고 아직 치료 중이 아니라면
         if (NeedsHealing(character) && !IsHealing(character))
         {
-            RegisterEmptySlotEvents();
+            RegisterHospitalSlotEvents();
         }
         else
         {
@@ -174,12 +163,14 @@ public class HospitalManager : MonoBehaviour
 
 
     // ========================================
-    // 빈 슬롯 이벤트 등록
+    // 병원 슬롯 이벤트 등록
     // ========================================
 
-    private void RegisterEmptySlotEvents()
+    private void RegisterHospitalSlotEvents()
     {
-        Debug.Log("[Hospital] 빈 슬롯 이벤트 등록 시작");
+        if (hospitalSlotIcons == null ||
+            hospitalCharacters == null)
+            return;
 
         for (int i = 0; i < hospitalSlotIcons.Length; i++)
         {
@@ -188,29 +179,41 @@ public class HospitalManager : MonoBehaviour
 
             int index = i;
 
-            // 이미 캐릭터가 배정된 슬롯은 제외
-            bool isEmpty = hospitalCharacters[i] == null;
+            hospitalSlotIcons[i].ActionRemove();
 
-            if (!isEmpty)
+            // 이미 캐릭터가 배정된 슬롯
+            if (hospitalCharacters[i] != null)
             {
-                hospitalSlotIcons[i].ActionRemove();
-                hospitalSlotIcons[i].ToggleButtonActive(false);
+                // 클릭하면 퇴원
+                hospitalSlotIcons[i].ActionAdd(() =>
+                {
+                    OnHospitalSlotClick(index);
+                });
+
+                hospitalSlotIcons[i].ToggleButtonActive(true);
                 hospitalSlotIcons[i].SetColor(normalColor);
+
                 continue;
             }
 
-            // 빈 슬롯에만 클릭 이벤트 등록
-            hospitalSlotIcons[i].ActionAdd(() =>
+            // 빈 슬롯
+            if (selectedCharacter != null &&
+                NeedsHealing(selectedCharacter) &&
+                !IsHealing(selectedCharacter))
             {
-                Debug.Log($"[Hospital] 좌측 슬롯 클릭: {index}");
+                hospitalSlotIcons[i].ActionAdd(() =>
+                {
+                    OnHospitalSlotClick(index);
+                });
 
-                OnHospitalSlotClick(index);
-            });
-
-            hospitalSlotIcons[i].ToggleButtonActive(true);
-            hospitalSlotIcons[i].SetColor(highlightColor);
-
-            Debug.Log($"[Hospital] 슬롯 {index} 이벤트 등록 완료");
+                hospitalSlotIcons[i].ToggleButtonActive(true);
+                hospitalSlotIcons[i].SetColor(highlightColor);
+            }
+            else
+            {
+                hospitalSlotIcons[i].ToggleButtonActive(false);
+                hospitalSlotIcons[i].SetColor(normalColor);
+            }
         }
     }
 
@@ -221,36 +224,28 @@ public class HospitalManager : MonoBehaviour
 
     private void ResetSlotColors()
     {
+        if (hospitalSlotIcons == null)
+            return;
+
         for (int i = 0; i < hospitalSlotIcons.Length; i++)
         {
             if (hospitalSlotIcons[i] == null)
                 continue;
 
-            // 클릭 이벤트 제거
             hospitalSlotIcons[i].ActionRemove();
-
-            // 슬롯 비활성화
             hospitalSlotIcons[i].ToggleButtonActive(false);
-
-            // 색상 초기화
             hospitalSlotIcons[i].SetColor(normalColor);
         }
     }
 
 
     // ========================================
-    // 슬롯 클릭 및 캐릭터 배정
+    // 슬롯 클릭
     // ========================================
 
     private void OnHospitalSlotClick(int index)
     {
         Debug.Log($"[Hospital] 슬롯 클릭됨: {index}");
-
-        if (selectedCharacter == null)
-        {
-            Debug.Log("[Hospital] 선택된 캐릭터가 없습니다.");
-            return;
-        }
 
         if (index < 0 || index >= hospitalCharacters.Length)
         {
@@ -258,12 +253,37 @@ public class HospitalManager : MonoBehaviour
             return;
         }
 
-        if (hospitalSlotIcons[index] == null)
-            return;
+        // ------------------------------------
+        // 이미 캐릭터가 있다면 퇴원 처리
+        // ------------------------------------
 
         if (hospitalCharacters[index] != null)
         {
-            Debug.Log("[Hospital] 이미 사용 중인 슬롯입니다.");
+            PlayerCharacterData removedCharacter =
+                hospitalCharacters[index];
+
+            hospitalCharacters[index] = null;
+
+            Debug.Log(
+                $"[Hospital] {removedCharacter.player_character_info.character_name} 퇴원 완료"
+            );
+
+            ResetSlotColors();
+
+            // 슬롯 및 오른쪽 목록 갱신
+            RefreshHospitalSlots();
+            RefreshCharacterList();
+
+            return;
+        }
+
+        // ------------------------------------
+        // 빈 슬롯이라면 캐릭터 배정
+        // ------------------------------------
+
+        if (selectedCharacter == null)
+        {
+            Debug.Log("[Hospital] 선택된 캐릭터가 없습니다.");
             return;
         }
 
@@ -281,7 +301,6 @@ public class HospitalManager : MonoBehaviour
             return;
         }
 
-        // 캐릭터 배정
         PlayerCharacterData assignedCharacter = selectedCharacter;
 
         hospitalCharacters[index] = assignedCharacter;
@@ -294,7 +313,6 @@ public class HospitalManager : MonoBehaviour
         // 선택 초기화
         selectedCharacter = null;
 
-        // 남아 있는 슬롯 이벤트 제거
         ResetSlotColors();
 
         // UI 갱신
@@ -337,12 +355,10 @@ public class HospitalManager : MonoBehaviour
 
             if (character != null)
             {
-                // 캐릭터가 배정된 슬롯
                 hospitalSlotIcons[i].SetCharacterData(character);
             }
             else
             {
-                // 빈 슬롯
                 hospitalSlotIcons[i].SetCharacterData(
                     (PlayerCharacterData)null
                 );
@@ -352,6 +368,9 @@ public class HospitalManager : MonoBehaviour
             hospitalSlotIcons[i].SetColor(normalColor);
             hospitalSlotIcons[i].ToggleButtonActive(false);
         }
+
+        // 슬롯 상태에 맞춰 클릭 이벤트 재등록
+        RegisterHospitalSlotEvents();
     }
 
 
@@ -375,7 +394,7 @@ public class HospitalManager : MonoBehaviour
     // 치료 여부 확인
     // ========================================
 
-    private bool IsHealing(PlayerCharacterData character)
+    public bool IsHealing(PlayerCharacterData character)
     {
         if (character == null || hospitalCharacters == null)
             return false;
@@ -405,5 +424,53 @@ public class HospitalManager : MonoBehaviour
         );
 
         return character.current_health < maxHP;
+    }
+
+    // ========================================
+    // 전투 진입 시 병원 캐릭터 전체 회복
+    // ========================================
+
+    public void HealAllHospitalCharacters()
+    {
+        if (hospitalCharacters == null)
+            return;
+
+        int healedCount = 0;
+
+        foreach (PlayerCharacterData character in hospitalCharacters)
+        {
+            if (character == null)
+                continue;
+
+            if (character.player_character_info == null)
+                continue;
+
+            int maxHP = (int)character.player_character_info.GetStatValue(
+                CharacterBaseStatType.MaxHealth
+            );
+
+            character.current_health = maxHP;
+
+            healedCount++;
+
+            Debug.Log(
+                $"[Hospital] {character.player_character_info.character_name} " +
+                $"회복 완료: {maxHP}/{maxHP}"
+            );
+        }
+
+        Debug.Log($"[Hospital] 전체 회복 완료: {healedCount}명");
+
+        // 병원 슬롯 비우기
+        for (int i = 0; i < hospitalCharacters.Length; i++)
+        {
+            hospitalCharacters[i] = null;
+        }
+
+        selectedCharacter = null;
+
+        ResetSlotColors();
+        RefreshHospitalSlots();
+        RefreshCharacterList();
     }
 }

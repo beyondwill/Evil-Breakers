@@ -1,0 +1,30 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: d5590b04a7d9de0488e1bb7fb12475e2, type: 3}
+  m_Name: "equipment\uCCB4\uC721\uBCF5 \uC0C1\uC758"
+  m_EditorClassIdentifier: 
+  data_code: "equipment\uCCB4\uC721\uBCF5 \uC0C1\uC758"
+  itemName: "\uCCB4\uC721\uBCF5 \uC0C1\uC758"
+  description: "\uD65C\uB3D9\uD558\uAE30 \uC88B\uC740 \uCCB4\uC721\uBCF5 \uC0C1\uC758\uC774\uB2E4."
+  icon: {fileID: 21300000, guid: 7321380e73de09b448f9141a216997b5, type: 3}
+  itemType: 1
+  itemRarity: 3
+  maxStack: 1
+  sellPrice: 100
+  equipmentType: 2
+  needElement: 5
+  baseStatList:
+  - type: 12
+    value: 10
+  SkillEntryList: []
+  passiveSkillDatas:
+  - {fileID: 11400000, guid: a5c7e7da3bad2f44aac235c960b661f2, type: 2}

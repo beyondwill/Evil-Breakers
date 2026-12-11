@@ -1,5 +1,5 @@
+
 using System.Collections.Generic;
-using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -9,19 +9,19 @@ public class MissionInfoManager : MonoBehaviour
 
     [SerializeField] private Button strike_button;
 
+    [Header("Hospital")]
+    [SerializeField] private HospitalManager hospitalManager;
 
+    [Header("Character UI")]
     [SerializeField] private Transform character_list_content;
     [SerializeField] private Transform party_content;
 
     [SerializeField] private GameObject character_icon_prefab;
 
-
     private const int MAX_CHARACTER_COUNT = 3;
-
 
     private List<PlayerCharacterData> selectedCharacters =
         new List<PlayerCharacterData>();
-
 
     private Dictionary<IconButton, PlayerCharacterData> characterIcons =
         new Dictionary<IconButton, PlayerCharacterData>();
@@ -60,38 +60,31 @@ public class MissionInfoManager : MonoBehaviour
     }
 
 
+    // ========================================
+    // 캐릭터 목록 생성
+    // ========================================
+
     private void CreateCharacterList()
     {
         foreach (Transform child in character_list_content)
-        {
             Destroy(child.gameObject);
-        }
 
         characterIcons.Clear();
 
         List<PlayerCharacterData> characterList =
-            DataManager.Instance
-            .GetAllData
-            .main_data
-            .player_character_data_list;
-
+            DataManager.Instance.GetAllData.main_data.player_character_data_list;
 
         foreach (PlayerCharacterData character in characterList)
         {
             if (selectedCharacters.Contains(character))
                 continue;
 
+            GameObject obj = Instantiate(
+                character_icon_prefab,
+                character_list_content
+            );
 
-            GameObject obj =
-                Instantiate(
-                    character_icon_prefab,
-                    character_list_content
-                );
-
-
-            IconButton icon =
-                obj.GetComponent<IconButton>();
-
+            IconButton icon = obj.GetComponent<IconButton>();
 
             if (icon == null)
             {
@@ -99,44 +92,90 @@ public class MissionInfoManager : MonoBehaviour
                 continue;
             }
 
-
-            icon.SetColor(
-                character.player_character_info.icon_background_color
+            icon.ButtonInit(
+                -1,
+                character.player_character_info.icon_background_color,
+                character.player_character_info.character_icon,
+                true
             );
 
-            icon.SetImage(
-                character.player_character_info.character_icon
-            );
-
-
-            characterIcons.Add(
-                icon,
-                character
-            );
-
+            characterIcons.Add(icon, character);
 
             IconButton capturedIcon = icon;
 
 
+            // 치료 중인 캐릭터
+            if (hospitalManager != null &&
+                hospitalManager.IsHealing(character))
+            {
+                icon.SetText("치료 중");
+                icon.SetColor(Color.gray);
+                icon.ToggleButtonActive(false);
+
+                Debug.Log(
+                    $"[Mission UI] 치료 중 캐릭터 생성: " +
+                    $"{character.player_character_info.character_name}, " +
+                    $"Unselectable Active: {icon.IsUnselectableActive()}, " +
+                    $"Instance ID: {icon.GetInstanceID()}"
+                );
+
+                continue;
+            }
+
+
+            // 전투 불능 캐릭터
             if (character.current_health <= 0)
             {
                 icon.SetText("전투 불능");
                 icon.ToggleButtonActive(false);
+
+                Debug.Log(
+                    $"[Mission UI] 전투 불능 캐릭터 생성: " +
+                    $"{character.player_character_info.character_name}, " +
+                    $"Unselectable Active: {icon.IsUnselectableActive()}, " +
+                    $"Instance ID: {icon.GetInstanceID()}"
+                );
+
+                continue;
             }
-            else
+
+
+            // 일반 캐릭터
+            icon.SetText("");
+            icon.ToggleButtonActive(true);
+
+            icon.ActionAdd(() =>
             {
-                icon.ActionAdd(() =>
-                {
-                    AddCharacter(capturedIcon);
-                });
-            }
+                AddCharacter(capturedIcon);
+            });
         }
     }
+
+
+    // ========================================
+    // 캐릭터 추가
+    // ========================================
+
     private void AddCharacter(IconButton icon)
     {
+        if (!characterIcons.ContainsKey(icon))
+            return;
+
         PlayerCharacterData character =
             characterIcons[icon];
 
+        if (hospitalManager != null &&
+            hospitalManager.IsHealing(character))
+        {
+            Debug.Log("[Mission] 치료 중인 캐릭터는 선택할 수 없습니다.");
+            return;
+        }
+
+        if (character.current_health <= 0)
+        {
+            Debug.Log("[Mission] 전투 불능 캐릭터는 선택할 수 없습니다.");
+            return;
+        }
 
         if (selectedCharacters.Count >= MAX_CHARACTER_COUNT)
         {
@@ -146,55 +185,46 @@ public class MissionInfoManager : MonoBehaviour
 
         selectedCharacters.Add(character);
 
-        if (selectedCharacters.Count == 0)
-        {
-            strike_button.interactable = false;
-        }
-        else
-        {
-            strike_button.interactable = true;
-        }
+        strike_button.interactable =
+            selectedCharacters.Count > 0;
 
         RefreshCharacterUI();
     }
 
 
+    // ========================================
+    // 파티 목록 생성
+    // ========================================
+
     private void CreatePartyList()
     {
         foreach (Transform child in party_content)
-        {
             Destroy(child.gameObject);
-        }
-
 
         foreach (PlayerCharacterData character in selectedCharacters)
         {
-            GameObject obj =
-                Instantiate(
-                    character_icon_prefab,
-                    party_content
-                );
-
-
-            IconButton icon =
-                obj.GetComponent<IconButton>();
-
-
-            icon.SetColor(
-                character.player_character_info.icon_background_color
+            GameObject obj = Instantiate(
+                character_icon_prefab,
+                party_content
             );
 
+            IconButton icon = obj.GetComponent<IconButton>();
 
-            icon.SetImage(
-                character.player_character_info.character_icon
+            if (icon == null)
+            {
+                Debug.LogError("IconButton 없음");
+                continue;
+            }
+
+            icon.ButtonInit(
+                -1,
+                character.player_character_info.icon_background_color,
+                character.player_character_info.character_icon,
+                true
             );
 
+            PlayerCharacterData capturedCharacter = character;
 
-            PlayerCharacterData capturedCharacter =
-                character;
-
-
-            // 파티에서는 클릭 시 제거
             icon.ActionAdd(() =>
             {
                 RemoveCharacter(capturedCharacter);
@@ -203,22 +233,24 @@ public class MissionInfoManager : MonoBehaviour
     }
 
 
+    // ========================================
+    // 캐릭터 제거
+    // ========================================
+
     private void RemoveCharacter(PlayerCharacterData character)
     {
         selectedCharacters.Remove(character);
 
-        if (selectedCharacters.Count == 0)
-        {
-            strike_button.interactable = false;
-        }
-        else
-        {
-            strike_button.interactable = true;
-        }
+        strike_button.interactable =
+            selectedCharacters.Count > 0;
 
         RefreshCharacterUI();
     }
 
+
+    // ========================================
+    // 선택된 캐릭터 반환
+    // ========================================
 
     public List<PlayerCharacterData> GetSelectedCharacters()
     {

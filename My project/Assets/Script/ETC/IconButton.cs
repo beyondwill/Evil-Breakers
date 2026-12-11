@@ -46,15 +46,25 @@ public class IconButton : MonoBehaviour,
     #region Init
 
     public void ButtonInit(
-        int index,
-        Color color,
-        Sprite sprite,
-        bool interactable = true)
+    int index,
+    Color color,
+    Sprite sprite,
+    bool interactable = true)
     {
         button_index = index;
 
         currentItem = null;
         currentCharacter = null;
+
+        // 기존 상태 초기화
+        if (button != null)
+        {
+            button.interactable = true;
+            button.transition = Selectable.Transition.ColorTint;
+        }
+
+        if (unselectableImage != null)
+            unselectableImage.SetActive(false);
 
         SetColor(color);
 
@@ -66,14 +76,15 @@ public class IconButton : MonoBehaviour,
         SetAmount(0);
         SetText("");
 
-        ToggleButtonActive(interactable);
-
         ActionRemove();
 
         PointerEnterRemove();
         PointerExitRemove();
 
         SetSelected(false);
+
+        // 마지막에 최종 상태 적용
+        ToggleButtonActive(interactable);
     }
 
     #endregion
@@ -378,6 +389,12 @@ public class IconButton : MonoBehaviour,
             return;
 
         selectedFrame.enabled = value;
+    }
+
+    public bool IsUnselectableActive()
+    {
+        return unselectableImage != null &&
+               unselectableImage.activeSelf;
     }
 
     #endregion

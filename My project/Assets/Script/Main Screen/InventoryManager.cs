@@ -10,77 +10,113 @@ public enum InventoryCategory
     Weapon,
     Armor,
     Accessory,
-    Relic
+    Relic,
+    Consumable,
+    ETC
 }
 
 public class InventoryManager : MonoBehaviour
 {
+    // =========================================================
+    // Prefab
+    // =========================================================
+
     [Header("Prefab")]
     [SerializeField] private IconButton iconPrefab;
     [SerializeField] private Transform itemIconContent;
 
 
+    // =========================================================
+    // Item Information
+    // =========================================================
+
     [Header("Item Information")]
+    [SerializeField] private GameObject itemInformationPanel;
+
     [SerializeField] private Image itemImage;
     [SerializeField] private TextMeshProUGUI itemNameText;
     [SerializeField] private TextMeshProUGUI itemDescriptionText;
     [SerializeField] private TextMeshProUGUI itemStoryText;
+    [SerializeField] private TextMeshProUGUI itemSortText;
+    [SerializeField] private TextMeshProUGUI itemRareText;
 
+
+    // =========================================================
+    // Icon Settings
+    // =========================================================
 
     [Header("Icon Settings")]
     [SerializeField] private Color iconColor = Color.white;
 
 
-    // 생성된 아이콘
+    // =========================================================
+    // Variables
+    // =========================================================
+
     private List<IconButton> iconList = new List<IconButton>();
 
-
-    // 현재 선택된 아이콘
     private IconButton selectedButton;
 
-
-    // 현재 선택된 아이템
     private InventoryItem selectedItem;
 
-
-    // 현재 카테고리
     private InventoryCategory currentCategory =
         InventoryCategory.All;
 
-
-    // 통합 표시 목록
     private List<InventoryItem> displayItemList =
         new List<InventoryItem>();
 
 
-    #region Inventory
+    // =========================================================
+    // Initialization
+    // =========================================================
 
-    // 인벤토리 갱신
+    private void Awake()
+    {
+        ClearInformation();
+    }
+
+
+    private void Start()
+    {
+        ShowAll();
+    }
+
+    // =========================================================
+    // Inventory
+    // =========================================================
+
     public void RefreshInventory()
     {
         ClearIcons();
 
+        ClearInformation();
+
         displayItemList.Clear();
 
-        // ================================
+
+        // =====================================================
         // 일반 인벤토리 아이템
-        // ================================
+        // =====================================================
 
         List<InventoryItem> inventory =
             DataManager.Instance.GetMainData.inventoryItemList;
 
         foreach (InventoryItem item in inventory)
         {
-            if (item == null || item.IsEmpty || item.amount <= 0)
+            if (item == null ||
+                item.IsEmpty ||
+                item.amount <= 0)
+            {
                 continue;
+            }
 
             displayItemList.Add(item);
         }
 
 
-        // ================================
+        // =====================================================
         // 장비 목록
-        // ================================
+        // =====================================================
 
         List<EquipmentInfo> equipmentList =
             DataManager.Instance.GetMainData.equipmentInfoList;
@@ -90,7 +126,6 @@ public class InventoryManager : MonoBehaviour
             if (equipment == null)
                 continue;
 
-            // 장비를 InventoryItem 형태로 변환
             InventoryItem equipmentItem =
                 new InventoryItem(equipment, 1);
 
@@ -98,29 +133,27 @@ public class InventoryManager : MonoBehaviour
         }
 
 
-        // ================================
+        // =====================================================
         // 아이콘 생성
-        // ================================
+        // =====================================================
 
         for (int i = 0; i < displayItemList.Count; i++)
         {
             InventoryItem item = displayItemList[i];
 
-            // 카테고리 검사
             if (!IsCategoryMatch(item.item))
                 continue;
 
             CreateIcon(item, i);
         }
-
-        ClearInformation();
     }
 
 
+    // =========================================================
     // 아이콘 생성
-    private void CreateIcon(
-        InventoryItem item,
-        int index)
+    // =========================================================
+
+    private void CreateIcon(InventoryItem item, int index)
     {
         IconButton icon = Instantiate(
             iconPrefab,
@@ -135,10 +168,8 @@ public class InventoryManager : MonoBehaviour
 
         icon.SetAmount(item.amount);
 
-        // 아이템 데이터 연결
         icon.SetItemData(item.item);
 
-        // 클릭 이벤트
         icon.ActionAdd(() =>
         {
             SelectIcon(icon, item);
@@ -148,13 +179,15 @@ public class InventoryManager : MonoBehaviour
     }
 
 
+    // =========================================================
     // 기존 아이콘 삭제
+    // =========================================================
+
     private void ClearIcons()
     {
         selectedButton = null;
         selectedItem = null;
 
-        // 툴팁 닫기
         if (TooltipUI.Instance != null)
             TooltipUI.Instance.Hide();
 
@@ -167,12 +200,11 @@ public class InventoryManager : MonoBehaviour
         iconList.Clear();
     }
 
-    #endregion
 
+    // =========================================================
+    // Category
+    // =========================================================
 
-    #region Category
-
-    // 카테고리 변경
     public void SetCategory(InventoryCategory category)
     {
         currentCategory = category;
@@ -181,7 +213,10 @@ public class InventoryManager : MonoBehaviour
     }
 
 
-    // 카테고리 필터
+    // =========================================================
+    // 카테고리 필터링
+    // =========================================================
+
     private bool IsCategoryMatch(ItemData item)
     {
         if (item == null)
@@ -189,30 +224,55 @@ public class InventoryManager : MonoBehaviour
 
         switch (currentCategory)
         {
+            // 전체
             case InventoryCategory.All:
                 return true;
 
+
+            // 무기
             case InventoryCategory.Weapon:
                 return item.itemType == ItemType.Equipment
-                    && ((EquipmentInfo)item).equipmentType == EquipmentType.Weapon;
+                    && item is EquipmentInfo weapon
+                    && weapon.equipmentType == EquipmentType.Weapon;
 
+
+            // 방어구
             case InventoryCategory.Armor:
                 return item.itemType == ItemType.Equipment
-                    && ((EquipmentInfo)item).equipmentType == EquipmentType.Armor;
+                    && item is EquipmentInfo armor
+                    && armor.equipmentType == EquipmentType.Armor;
 
+
+            // 장신구
             case InventoryCategory.Accessory:
                 return item.itemType == ItemType.Equipment
-                    && ((EquipmentInfo)item).equipmentType == EquipmentType.Accessory;
+                    && item is EquipmentInfo accessory
+                    && accessory.equipmentType == EquipmentType.Accessory;
 
+
+            // 유물
             case InventoryCategory.Relic:
                 return item.itemType == ItemType.Relic;
+
+
+            // 소모품
+            case InventoryCategory.Consumable:
+                return item.itemType == ItemType.Consumable;
+
+
+            // 기타 (일반 + 퀘스트)
+            case InventoryCategory.ETC:
+                return item.itemType == ItemType.Normal
+                    || item.itemType == ItemType.Quest;
         }
 
         return false;
     }
 
 
+    // =========================================================
     // 상단 버튼 연결용 함수
+    // =========================================================
 
     public void ShowAll()
     {
@@ -239,15 +299,22 @@ public class InventoryManager : MonoBehaviour
         SetCategory(InventoryCategory.Relic);
     }
 
-    #endregion
+    public void ShowConsumable()
+    {
+        SetCategory(InventoryCategory.Consumable);
+    }
+
+    public void ShowETC()
+    {
+        SetCategory(InventoryCategory.ETC);
+    }
 
 
-    #region Selection
+    // =========================================================
+    // Selection
+    // =========================================================
 
-    // 아이콘 선택
-    private void SelectIcon(
-        IconButton button,
-        InventoryItem item)
+    private void SelectIcon(IconButton button, InventoryItem item)
     {
         // 이전 선택 해제
         if (selectedButton != null)
@@ -259,19 +326,25 @@ public class InventoryManager : MonoBehaviour
         selectedButton = button;
         selectedItem = item;
 
-        // 테두리 활성화
         selectedButton.SetSelected(true);
 
-        // 아이템 정보 출력
+        // 아이템 정보 표시
         ShowInformation(item.item);
     }
 
 
-    // 아이템 정보 표시
+    // =========================================================
+    // Information
+    // =========================================================
+
     private void ShowInformation(ItemData item)
     {
         if (item == null)
             return;
+
+        // 정보 패널 활성화
+        if (itemInformationPanel != null)
+            itemInformationPanel.SetActive(true);
 
         // 이미지
         if (itemImage != null)
@@ -287,12 +360,85 @@ public class InventoryManager : MonoBehaviour
         // 설명
         if (itemDescriptionText != null)
             itemDescriptionText.text = item.description;
+
+        // 아이템 종류
+        if (itemSortText != null)
+            itemSortText.text = GetItemTypeName(item);
+
+        // 아이템 등급
+        if (itemRareText != null)
+            itemRareText.text = GetRarityName(item.itemRarity);
     }
 
 
-    // 정보 초기화
+    // =========================================================
+    // Item Type
+    // =========================================================
+
+    private string GetItemTypeName(ItemData item)
+    {
+        switch (item.itemType)
+        {
+            case ItemType.Normal:
+                return "일반";
+
+            case ItemType.Equipment:
+                return "장비";
+
+            case ItemType.Relic:
+                return "유물";
+
+            case ItemType.Consumable:
+                return "소모품";
+
+            case ItemType.Quest:
+                return "퀘스트";
+        }
+
+        return "알 수 없음";
+    }
+
+
+    // =========================================================
+    // Item Rarity
+    // =========================================================
+
+    private string GetRarityName(ItemRarity rarity)
+    {
+        switch (rarity)
+        {
+            case ItemRarity.Common:
+                return "일반";
+
+            case ItemRarity.Advanced:
+                return "고급";
+
+            case ItemRarity.Rare:
+                return "희귀";
+
+            case ItemRarity.Epic:
+                return "영웅";
+
+            case ItemRarity.Legendary:
+                return "전설";
+
+            case ItemRarity.Myth:
+                return "신화";
+        }
+
+        return "알 수 없음";
+    }
+
+
+    // =========================================================
+    // Clear Information
+    // =========================================================
+
     private void ClearInformation()
     {
+        if (itemInformationPanel != null)
+            itemInformationPanel.SetActive(false);
+
         if (itemImage != null)
         {
             itemImage.sprite = null;
@@ -307,18 +453,23 @@ public class InventoryManager : MonoBehaviour
 
         if (itemStoryText != null)
             itemStoryText.text = "";
+
+        if (itemSortText != null)
+            itemSortText.text = "";
+
+        if (itemRareText != null)
+            itemRareText.text = "";
     }
 
-    #endregion
 
-
-    #region Getter
+    // =========================================================
+    // Getter
+    // =========================================================
 
     public InventoryItem GetSelectedItem()
     {
         return selectedItem;
     }
-
 
     public ItemData GetSelectedItemData()
     {
@@ -326,6 +477,4 @@ public class InventoryManager : MonoBehaviour
             ? selectedItem.item
             : null;
     }
-
-    #endregion
 }

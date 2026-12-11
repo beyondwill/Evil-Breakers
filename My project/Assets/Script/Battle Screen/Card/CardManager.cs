@@ -532,6 +532,7 @@ public class CardManager : MonoBehaviour
     // =========================================================
 
 
+
     private void ExecuteCardEffect(
         CardVariable card,
         CharacterVariable target,
@@ -540,8 +541,6 @@ public class CardManager : MonoBehaviour
         if (card == null || card.original_card_info == null)
             return;
 
-        // 현재 카드 레벨에 해당하는 스킬 목록 가져오기
-        // 아래 current_card_level은 CardVariable의 실제 레벨 필드명에 맞춰 수정
         int cardLevel = card.cardLevel;
 
         List<SkillEntry> skillEntries = new List<SkillEntry>();
@@ -554,7 +553,6 @@ public class CardManager : MonoBehaviour
         if (normalEntry != null && normalEntry.SkillEntryList != null)
             skillEntries.AddRange(normalEntry.SkillEntryList);
 
-        // 추가 보너스 스킬
         SkillEffectPerLevel bonusEntry =
             card.original_card_info.skillEffectEntryBonus.Find(
                 x => x != null && x.level == cardLevel
@@ -563,9 +561,33 @@ public class CardManager : MonoBehaviour
         if (bonusEntry != null && bonusEntry.SkillEntryList != null)
             skillEntries.AddRange(bonusEntry.SkillEntryList);
 
-        if (skillEntries.Count == 0)
-            return;
+        // SkillEntry가 있으면 새로운 방식 실행
+        if (skillEntries.Count > 0)
+        {
+            ExecuteSkillEntries(card, target, skillEntries);
+        }
+        // SkillEntry가 없으면 기존 CardEffect 방식 실행
+        else
+        {
+            ExecuteLegacyCardEffects(card, target, isHit);
+        }
 
+        // 공격 카드 패시브
+        if (card.original_card_info.cardType == CardType.Attack)
+        {
+            currentCharacterVariable.TriggerPassive(
+                PassiveTriggerType.PlayAttackCard
+            );
+
+            Debug.Log("공격카드냄");
+        }
+    }
+
+    private void ExecuteSkillEntries(
+        CardVariable card,
+        CharacterVariable target,
+        List<SkillEntry> skillEntries)
+    {
         Sequence sequence = DOTween.Sequence();
 
         isCardEffectRunning = true;
@@ -575,13 +597,12 @@ public class CardManager : MonoBehaviour
             if (entry == null || entry.effect == null)
                 continue;
 
-            // 각 효과는 0.5초 간격으로 실행
             sequence.AppendCallback(() =>
             {
-                // 스킬 대상 결정
                 CharacterVariable skillTarget = null;
 
-                List<CharacterVariable> randomTargets = new List<CharacterVariable>();
+                List<CharacterVariable> randomTargets =
+                    new List<CharacterVariable>();
 
                 switch (entry.target)
                 {
@@ -599,12 +620,12 @@ public class CardManager : MonoBehaviour
                     case SkillTargetSort.Random:
                         if (card.original_card_info.cardTarget == CardTarget.Enemy)
                         {
-                            randomTargets = BattleCharacterManager.Instance.EnemyCharacters;
+                            randomTargets =
+                                BattleCharacterManager.Instance.EnemyCharacters;
                         }
                         break;
                 }
 
-                // 스킬 실행 컨텍스트 생성
                 SkillContext context = new SkillContext(
                     currentCharacterVariable,
                     skillTarget,
@@ -613,8 +634,8 @@ public class CardManager : MonoBehaviour
                     card.original_card_info
                 );
 
-                // 시각 효과
-                List<CharacterVariable> visualTargets = new List<CharacterVariable>();
+                List<CharacterVariable> visualTargets =
+                    new List<CharacterVariable>();
 
                 if (skillTarget != null)
                     visualTargets.Add(skillTarget);
@@ -630,7 +651,6 @@ public class CardManager : MonoBehaviour
                     );
                 }
 
-                // 실제 스킬 효과 실행
                 entry.effect.ExecuteEffects(context);
             });
 
@@ -640,19 +660,96 @@ public class CardManager : MonoBehaviour
         sequence.OnComplete(() =>
         {
             isCardEffectRunning = false;
-
             RefreshHandCardState();
         });
 
         sequence.Play();
-
-        // 공격 카드라면: 공격 관련 패시브 점검
-        if (card.original_card_info.cardType == CardType.Attack)
-        {
-            currentCharacterVariable.TriggerPassive(PassiveTriggerType.PlayAttackCard);
-            Debug.Log("공격카드냄");
-        }
     }
+
+
+    private void ExecuteLegacyCardEffects(
+        CardVariable card,
+        CharacterVariable target,
+        bool isHit)
+    {
+        List<CardEffectEntry> effects =
+            card.original_card_info.effects;
+
+        if (effects == null || effects.Count == 0)
+        {
+            isCardEffectRunning = false;
+            RefreshHandCardState();
+            return;
+        }
+
+        Sequence sequence = DOTween.Sequence();
+
+        isCardEffectRunning = true;
+
+        foreach (CardEffectEntry entry in effects)
+        {
+            if (entry == null || entry.effect == null)
+                continue;
+
+            sequence.AppendInterval(
+                Mathf.Max(0f, entry.time)
+            );
+
+            sequence.AppendCallback(() =>
+            {
+                // 조건 검사
+                if (entry.condition != null)
+                {
+                    if (!entry.condition.Check(
+                        currentCharacterVariable,
+                        target != null
+                            ? new List<CharacterVariable> { target }
+                            : new List<CharacterVariable>(),
+                        card.original_card_info))
+                    {
+                        return;
+                    }
+                }
+
+                // 명중 실패 시 정확도 초기화 설정에 따라 처리
+                if (!isHit && !entry.AccuracyReset)
+                    return;
+
+                List<CharacterVariable> targets =
+                    new List<CharacterVariable>();
+
+                if (target != null)
+                    targets.Add(target);
+
+                // 시각 효과
+                if (entry.visual != null)
+                {
+                    entry.visual.Play(
+                        currentCharacterVariable,
+                        targets
+                    );
+                }
+
+                // 기존 CardEffect 실행
+                entry.effect.Execute(
+                    currentCharacterVariable,
+                    targets,
+                    entry,
+                    card.original_card_info
+                );
+            });
+        }
+
+        sequence.OnComplete(() =>
+        {
+            isCardEffectRunning = false;
+            RefreshHandCardState();
+        });
+
+        sequence.Play();
+    }
+
+
 
 
 

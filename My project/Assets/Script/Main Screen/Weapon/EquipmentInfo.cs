@@ -4,14 +4,29 @@ using UnityEngine;
 [CreateAssetMenu(menuName = "Data/Equipment")]
 public class EquipmentInfo : ItemData
 {
-    #if UNITY_EDITOR
-        protected override void OnValidate()
-        {
-            base.OnValidate();
+#if UNITY_EDITOR
+    protected override void OnValidate()
+    {
+        base.OnValidate();
 
-            itemType = ItemType.Equipment;
+        itemType = ItemType.Equipment;
+
+        // data_code를 기반으로 itemName 자동 생성
+        const string prefix = "equipment";
+
+        if (!string.IsNullOrEmpty(data_code))
+        {
+            if (data_code.StartsWith(prefix))
+            {
+                itemName = data_code.Substring(prefix.Length).TrimStart('_', ' ');
+            }
+            else
+            {
+                itemName = data_code;
+            }
         }
-    #endif
+    }
+#endif
 
     public EquipmentType equipmentType;
 

@@ -13,8 +13,7 @@ MonoBehaviour:
   m_Name: fan
   m_EditorClassIdentifier: 
   type: 5
-  buffName: "\uBFB0\uC871\uBFB0\uC871"
-  buffIcon: {fileID: 21300000, guid: dbb78bdc21e3ff94faf5dfc9eb3962fc, type: 3}
+  buffName: "\uAC00\uC18D"
+  buffIcon: {fileID: 21300000, guid: 17df6e2e63c960c4caf9d460173722b2, type: 3}
   isDebuff: 0
-  buffDescription: "\uC774 \uCE90\uB9AD\uD130\uAC00 \uD53C\uD574\uB97C \uC904 \uB54C\uB9C8\uB2E4,
-    \uD53C\uD574\uB97C \uC785\uD78C \uB370\uBBF8\uC9C0\uC758 10%\uB9CC\uD07C \uD68C\uBCF5\uD569\uB2C8\uB2E4."
+  buffDescription: "\uACF5\uACA9 \uC18D\uB3C4\uAC00 \uC99D\uAC00\uD569\uB2C8\uB2E4."

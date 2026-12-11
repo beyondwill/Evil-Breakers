@@ -10,22 +10,20 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: d5590b04a7d9de0488e1bb7fb12475e2, type: 3}
-  m_Name: "equpiment\uC740\uBC18\uC9C0"
+  m_Name: "equipment\uB098\uBB34 \uBC29\uB9DD\uC774"
   m_EditorClassIdentifier: 
-  data_code: "equpiment\uC740\uBC18\uC9C0"
-  itemName: "\uC740 \uBC18\uC9C0"
-  description: "\uBC18\uC9DD\uC774\uB294 \uC740 \uBC18\uC9C0\uC774\uB2E4."
-  icon: {fileID: 21300000, guid: e7b63e614e3a5a547baa9ee4e7a7c233, type: 3}
+  data_code: "equipment\uB098\uBB34 \uBC29\uB9DD\uC774"
+  itemName: "\uB098\uBB34 \uBC29\uB9DD\uC774"
+  description: "\uB098\uBB34\uB85C \uB9CC\uB4E4\uC5B4\uC9C4 \uBC29\uB9DD\uC774\uC774\uB2E4."
+  icon: {fileID: 21300000, guid: f94bc7dca6213674eb7003386f75f332, type: 3}
   itemType: 1
   itemRarity: 1
   maxStack: 1
   sellPrice: 100
-  equipmentType: 3
-  needElement: 0
+  equipmentType: 1
+  needElement: 5
   baseStatList:
-  - type: 12
-    value: 1
-  - type: 8
-    value: 0.05
+  - type: 0
+    value: 3
   SkillEntryList: []
   passiveSkillDatas: []

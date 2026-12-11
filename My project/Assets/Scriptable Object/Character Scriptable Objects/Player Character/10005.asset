@@ -31,7 +31,7 @@ MonoBehaviour:
     - type: 1
       value: 200
     - type: 2
-      value: 100
+      value: 3
     - type: 3
       value: 5
     - type: 4
@@ -45,7 +45,7 @@ MonoBehaviour:
     - type: 1
       value: 200
     - type: 2
-      value: 100
+      value: 3
     - type: 3
       value: 5
     - type: 4
@@ -59,7 +59,7 @@ MonoBehaviour:
     - type: 1
       value: 200
     - type: 2
-      value: 100
+      value: 3
     - type: 3
       value: 5
     - type: 4
@@ -73,7 +73,7 @@ MonoBehaviour:
     - type: 1
       value: 200
     - type: 2
-      value: 100
+      value: 3
     - type: 3
       value: 5
     - type: 4
@@ -101,7 +101,7 @@ MonoBehaviour:
     - type: 1
       value: 200
     - type: 2
-      value: 100
+      value: 3
     - type: 3
       value: 5
     - type: 4
@@ -149,6 +149,7 @@ MonoBehaviour:
   - situation: 9
     dialogue:
     - "\uC778\uD615\uC73C\uB85C \uC4F8 \uC7AC\uB8CC\uAC00 \uD558\uB098 \uB354 \uB298\uACA0\uB124\uC694?"
+  initBuffList: []
   weaponItemDataList:
   - {fileID: 11400000, guid: f0f6d46a6eabd4d4e83a7f339829a48c, type: 2}
   - {fileID: 11400000, guid: ca4c07a18aca4b741800e036898dd0af, type: 2}
