@@ -1,5 +1,5 @@
 {
-  "current_state": 2,
+  "current_state": 3,
   "main_data": {
     "player_character_data_list": [
       {
@@ -474,7 +474,7 @@
       {
         "player_character_info": "10001",
         "player_character_level": 0,
-        "current_health": 1,
+        "current_health": 101,
         "current_stress": 0,
         "current_weapon_level": 0,
         "current_armor_level": 0,
@@ -542,7 +542,10 @@
         ]
       }
     ],
-    "enemyCharacterList": [],
+    "enemyCharacterList": [
+      "Zombie",
+      "Zombie"
+    ],
     "slots": [
       {
         "item": null,
@@ -616,10 +619,10 @@
     "map_data": {
       "mapDataId": "MapData_Hard",
       "current_point": {
-        "x": 5,
-        "y": 5,
-        "magnitude": 7.071068,
-        "sqrMagnitude": 50
+        "x": 1,
+        "y": 4,
+        "magnitude": 4.12310553,
+        "sqrMagnitude": 17
       },
       "nodes": [
         {
@@ -710,7 +713,7 @@
           "distance": 1,
           "node_type": 5,
           "zone_type": 0,
-          "isVisited": false,
+          "isVisited": true,
           "isRevealed": true,
           "linkedCoords": [
             {
@@ -815,8 +818,8 @@
           "distance": 2,
           "node_type": 0,
           "zone_type": 0,
-          "isVisited": false,
-          "isRevealed": false,
+          "isVisited": true,
+          "isRevealed": true,
           "linkedCoords": [
             {
               "x": 5,
@@ -853,7 +856,7 @@
           "node_type": 2,
           "zone_type": 0,
           "isVisited": false,
-          "isRevealed": false,
+          "isRevealed": true,
           "linkedCoords": [
             {
               "x": 4,
@@ -994,8 +997,8 @@
           "distance": 3,
           "node_type": 0,
           "zone_type": 1,
-          "isVisited": false,
-          "isRevealed": false,
+          "isVisited": true,
+          "isRevealed": true,
           "linkedCoords": [
             {
               "x": 4,
@@ -1229,8 +1232,8 @@
           "distance": 4,
           "node_type": 0,
           "zone_type": 0,
-          "isVisited": false,
-          "isRevealed": false,
+          "isVisited": true,
+          "isRevealed": true,
           "linkedCoords": [
             {
               "x": 3,
@@ -1267,7 +1270,7 @@
           "node_type": 2,
           "zone_type": 1,
           "isVisited": false,
-          "isRevealed": false,
+          "isRevealed": true,
           "linkedCoords": [
             {
               "x": 2,
@@ -1501,8 +1504,8 @@
           "distance": 5,
           "node_type": 2,
           "zone_type": 0,
-          "isVisited": false,
-          "isRevealed": false,
+          "isVisited": true,
+          "isRevealed": true,
           "linkedCoords": [
             {
               "x": 2,
@@ -1640,7 +1643,7 @@
       "missionObjectList": [
         {
           "missionObjectSort": 0,
-          "current_count": 0,
+          "current_count": 1,
           "need_count": 12,
           "IsComplete": false
         },
@@ -1652,7 +1655,7 @@
         }
       ]
     },
-    "time": 90,
+    "time": 85,
     "horror": 0
   }
 }
