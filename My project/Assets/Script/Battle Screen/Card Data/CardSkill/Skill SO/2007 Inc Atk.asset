@@ -12,6 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9f4a9a910c4d3464881232743fe8f53e, type: 3}
   m_Name: 2007 Inc Atk
   m_EditorClassIdentifier: 
-  data_code: 2007 Inc Atk
+  data_code: 2007
   CBT: 0
   PSD: {fileID: 11400000, guid: 865cf48ae4e0ba84bba62b1e446161c8, type: 2}

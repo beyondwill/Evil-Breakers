@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9f4a9a910c4d3464881232743fe8f53e, type: 3}
+  m_Name: 3005 Dec Spd
+  m_EditorClassIdentifier: 
+  data_code: 2008
+  CBT: 1
+  PSD: {fileID: 11400000, guid: 1dabb22a956d9124d83e05302a60aee3, type: 2}

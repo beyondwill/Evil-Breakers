@@ -1070,4 +1070,10 @@ public class CardManager : MonoBehaviour
 
         return currentCharacterVariable.graveyard_card_list.Count;
     }
+
+    // 카드 업그레이드
+    public void CardUpgrade(CardVariable CV, int upgrade_level = 1)
+    {
+        CV.cardLevel += upgrade_level;
+    }
 }

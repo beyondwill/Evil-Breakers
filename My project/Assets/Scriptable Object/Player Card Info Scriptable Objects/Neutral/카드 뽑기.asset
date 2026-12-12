@@ -25,15 +25,24 @@ MonoBehaviour:
   sell_card_cost: 0
   useAccuracy: 0
   accuracy: 0
+  infoDataList: []
   card_description: "\uCE74\uB4DC\uB97C \uB450 \uC7A5 \uBF51\uC2B5\uB2C8\uB2E4."
   useConditions: []
   specialcardCondition: {fileID: 0}
-  effects:
-  - time: 0
-    visual: {fileID: 11400000, guid: 337536cdfdccfce4d9fe972337715c73, type: 2}
-    effect: {fileID: 11400000, guid: 6a1241b8b436bed44b224093b8ee6d70, type: 2}
-    valueList: 
-    floatValueList: []
-    dataEntity: {fileID: 0}
-    condition: {fileID: 0}
-    AccuracyReset: 0
+  effects: []
+  skillEffectEntry:
+  - level: 1
+    SkillEntryList:
+    - visual: {fileID: 11400000, guid: 337536cdfdccfce4d9fe972337715c73, type: 2}
+      effect: {fileID: 11400000, guid: 4b35e3592c827f544b7ecfcbcf122c81, type: 2}
+      intValue: 2
+      target: 0
+  - level: 0
+    SkillEntryList: []
+  - level: 0
+    SkillEntryList: []
+  - level: 0
+    SkillEntryList: []
+  - level: 0
+    SkillEntryList: []
+  skillEffectEntryBonus: []

@@ -12,6 +12,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 9f4a9a910c4d3464881232743fe8f53e, type: 3}
   m_Name: 2008 Inc Def
   m_EditorClassIdentifier: 
-  data_code: 2008 Inc Def
+  data_code: 2008
   CBT: 1
   PSD: {fileID: 11400000, guid: 1dabb22a956d9124d83e05302a60aee3, type: 2}
