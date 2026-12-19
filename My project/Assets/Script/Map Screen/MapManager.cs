@@ -199,7 +199,10 @@ public class MapManager : MonoBehaviour
 
         DataManager.Instance.GetBattleData.ReduceTime(1);
 
-        topSideUI.RefreshTime();
+        if (topSideUI)
+        {
+            topSideUI.RefreshTime();
+        }
 
         timeText.TextInit(-1);
 

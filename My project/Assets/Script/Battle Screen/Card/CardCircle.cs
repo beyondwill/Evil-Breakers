@@ -100,6 +100,7 @@ public class CardCircle : MonoBehaviour, IBattleCardInteraction
 
     public void RefreshCardStates()
     {
+        int i = 1;
         foreach (CardMoving card in cards)
         {
             if (card == null)
@@ -112,6 +113,7 @@ public class CardCircle : MonoBehaviour, IBattleCardInteraction
                 continue;
 
             view.RefreshPlayableState();
+            view.SetNumber(i++);
         }
     }
 

@@ -561,6 +561,8 @@ public class CardManager : MonoBehaviour
         if (bonusEntry != null && bonusEntry.SkillEntryList != null)
             skillEntries.AddRange(bonusEntry.SkillEntryList);
 
+        RefreshHandCardState();
+
         // SkillEntry가 있으면 새로운 방식 실행
         if (skillEntries.Count > 0)
         {
@@ -865,6 +867,8 @@ public class CardManager : MonoBehaviour
         {
             DrawCard();
         }
+
+        RefreshHandCardState();
     }
 
 

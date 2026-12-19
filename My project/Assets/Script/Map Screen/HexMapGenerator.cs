@@ -1810,4 +1810,46 @@ public class HexMapGenerator : MonoBehaviour
 
         nodeToEdges.Clear();
     }
+
+    public void GenerateEditorMap()
+    {
+        ClearMap();
+
+        bool success = false;
+
+        for (int i = 0; i < 1000; i++)
+        {
+            if (GenerateOnce())
+            {
+                success = true;
+                break;
+            }
+        }
+
+        if (!success)
+        {
+            Debug.LogError("에디터 맵 생성 실패");
+            return;
+        }
+
+        // UI 생성
+        CreateUI();
+
+        // 맵 데이터 전달
+        MapManager.Instance.SetMap(
+            nodes,
+            nodeToButton
+        );
+
+        // 시작 지점 초기화
+        MapManager.Instance.InitMap(startCoord);
+
+        // 모든 노드 공개
+        foreach (var node in nodes.Values)
+        {
+            MapManager.Instance.RevealNodesInRange(100);
+        }
+
+        Debug.Log($"에디터 맵 생성 완료 / 노드 수: {nodes.Count}");
+    }
 }

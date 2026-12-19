@@ -1,5 +1,5 @@
 {
-  "current_state": 3,
+  "current_state": 2,
   "main_data": {
     "player_character_data_list": [
       {
@@ -468,8 +468,8 @@
     }
   },
   "battle_data": {
-    "nodeType": 2,
-    "zoneType": 0,
+    "nodeType": 0,
+    "zoneType": 1,
     "characters_in_battle_data_list": [
       {
         "player_character_info": "10001",
@@ -619,10 +619,10 @@
     "map_data": {
       "mapDataId": "MapData_Hard",
       "current_point": {
-        "x": 1,
+        "x": 3,
         "y": 4,
-        "magnitude": 4.12310553,
-        "sqrMagnitude": 17
+        "magnitude": 5.0,
+        "sqrMagnitude": 25
       },
       "nodes": [
         {
@@ -1536,7 +1536,7 @@
           "node_type": 4,
           "zone_type": 0,
           "isVisited": false,
-          "isRevealed": false,
+          "isRevealed": true,
           "linkedCoords": [
             {
               "x": 1,
@@ -1655,7 +1655,7 @@
         }
       ]
     },
-    "time": 85,
+    "time": 77,
     "horror": 0
   }
 }

@@ -38,11 +38,13 @@ public class CardDragController : MonoBehaviour
         Instance = this;
     }
 
+    // 드래그 시도
     public void BeginDrag(CardInteraction card)
     {
         if (CardManager.Instance.IsCardEffectRunning)
             return;
 
+        // 낼 수 없는 카드로 시도할 경우
         if (!(CardManager.Instance.CanStartCard(card.BattleCard) == CardPossibleSort.Possible))
         {
             CharacterVariable CV =

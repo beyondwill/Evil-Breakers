@@ -21,6 +21,7 @@ public class CardView : MonoBehaviour,
     [SerializeField] private TextMeshProUGUI card_cost;
     [SerializeField] private TextMeshProUGUI card_text;
     [SerializeField] private TextMeshProUGUI card_level;
+    [SerializeField] private TextMeshProUGUI card_number;
 
     [Header("State")]
     [SerializeField] private GameObject Playable;
@@ -632,5 +633,14 @@ public class CardView : MonoBehaviour,
         {
             InfoListBox.Instance.Hide();
         }
+    }
+
+    // =========================================================
+    // 숫자 설정
+    // =========================================================
+    public void SetNumber(int number)
+    {
+        card_number.gameObject.SetActive(true);
+        card_number.text = number.ToString();
     }
 }
