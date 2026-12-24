@@ -313,7 +313,7 @@ public class HexMapGenerator : MonoBehaviour
                 nodes.Count * 3 + (hasRelic ? 100 : 0),
                 false
             );
-            
+
 
             // =================================================
             // 공포도 초기화
@@ -912,6 +912,11 @@ public class HexMapGenerator : MonoBehaviour
 
     private void AddExtraEdges()
     {
+        // 추가 연결선이 필요 없거나 연결할 노드가 부족하면 종료한다.
+        if (extraEdgeCount <= 0 || nodes.Count < 2)
+            return;
+
+
         List<HexNode> list =
             nodes.Values.ToList();
 
@@ -1168,6 +1173,13 @@ public class HexMapGenerator : MonoBehaviour
 
     private void AssignShop()
     {
+        // 상점 개수가 0개 이하라면 배치 작업을 수행하지 않는다.
+        // 기존 코드에서는 shopCount가 0이어도 첫 후보를 추가한 뒤
+        // shops.Count >= shopCount 조건을 만족해 상점이 1개 생성되었다.
+        if (shopCount <= 0)
+            return;
+
+
         var shopPool =
             nodes.Values
                 .Where(
@@ -1852,4 +1864,72 @@ public class HexMapGenerator : MonoBehaviour
 
         Debug.Log($"에디터 맵 생성 완료 / 노드 수: {nodes.Count}");
     }
+
+
+#if UNITY_EDITOR
+    // =========================================================
+    // Editor 전용 맵 생성
+    // 게임의 DataManager, MapManager, Canvas 및 저장 기능을 사용하지 않는다.
+    // =========================================================
+
+    public bool GenerateMapForEditor()
+    {
+        bool success = false;
+
+        for (int i = 0; i < 1000; i++)
+        {
+            if (GenerateOnce())
+            {
+                success = true;
+                break;
+            }
+        }
+
+        if (!success)
+        {
+            Debug.LogError("에디터 맵 생성 실패");
+            return false;
+        }
+
+        foreach (HexNode node in nodes.Values)
+        {
+            node.isRevealed = true;
+        }
+
+        return true;
+    }
+
+    // =========================================================
+    // Editor 전용 데이터 초기화
+    // =========================================================
+
+    public void ClearEditorMap()
+    {
+        ClearData();
+        startCoord = Vector2Int.zero;
+    }
+
+    // =========================================================
+    // Editor 전용 시작 지점 변경
+    // =========================================================
+
+    public void SetEditorStartCoord(Vector2Int coord)
+    {
+        if (!nodes.TryGetValue(coord, out HexNode target))
+            return;
+
+        foreach (HexNode node in nodes.Values)
+        {
+            if (node.type == HexNode.NodeType.Start)
+                node.type = HexNode.NodeType.Empty;
+        }
+
+        startCoord = coord;
+        target.type = HexNode.NodeType.Start;
+        target.isRevealed = true;
+    }
+
+    public Vector2Int EditorStartCoord => startCoord;
+#endif
+
 }

@@ -1918,6 +1918,9 @@ MonoBehaviour:
   useRandomOffset: 1
   randomOffsetPower: 75
   targetNodeCount: 24
+  useRandomNodeCountRange: 0
+  minNodeCount: 50
+  maxNodeCount: 55
   extraEdgeCount: 10
   lessLenFromBoss: 5
   lessLenEliteBattle: 2
