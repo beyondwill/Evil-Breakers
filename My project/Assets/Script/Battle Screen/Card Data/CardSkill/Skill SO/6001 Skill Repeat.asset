@@ -12,4 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 13eaf030bf67e9f449224d005dfa123e, type: 3}
   m_Name: 6001 Skill Repeat
   m_EditorClassIdentifier: 
-  data_code: 
+  data_code: 6001
+  explainText: 
