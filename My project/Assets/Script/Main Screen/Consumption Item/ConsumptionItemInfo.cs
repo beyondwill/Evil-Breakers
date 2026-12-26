@@ -32,6 +32,9 @@ public class ConsumptionItemInfo : ItemData
     public ConsumptionItemSort consumptionSort;
     public TargetNeed targetNeed;
 
-    // 발동 효과들
+    // 발동 효과(맵)
     public List<ItemEffect> itemEffectList;
+
+    // 발동 효과(전장)
+    public List<SkillEntry> SkillEntryList;
 }

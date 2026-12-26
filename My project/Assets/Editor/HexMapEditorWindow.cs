@@ -1,15 +1,15 @@
-﻿
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text;
+using TMPro;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Localization.Pseudo;
 using UnityEngine.UI;
-using TMPro;
 
-public class HexMapEditorWindow : EditorWindow
+public partial class HexMapEditorWindow : EditorWindow
 {
     public enum EditorMode
     {
@@ -27,6 +27,30 @@ public class HexMapEditorWindow : EditorWindow
         Boss
     }
 
+    private enum ShapePreset
+    {
+        None,
+        Horizontal,
+        Vertical,
+        Diagonal,
+        Circle,
+        Rectangle,
+        Triangle,
+        Diamond,
+        Mieum,
+        Ieung,
+        Siot,
+        Nieun,
+        Giyeok,
+        Digeut
+    }
+
+    private enum DrawingMode
+    {
+        Paint,
+        Erase
+    }
+
     [Serializable]
     private class CellData
     {
@@ -34,6 +58,15 @@ public class HexMapEditorWindow : EditorWindow
         public int y;
 
         public bool candidate;
+
+        public bool manualCandidate;
+        public bool horizontalCandidate;
+        public bool verticalCandidate;
+        public bool diagonalCandidate;
+        public bool shapeCandidate;
+
+        public bool blockedCandidate;
+
         public bool hasNode;
         public bool startCandidate;
         public bool isStart;
@@ -107,8 +140,8 @@ public class HexMapEditorWindow : EditorWindow
     private EditorMode mode = EditorMode.RandomGeneration;
 
     private int gridWidth = 8;
-    private int gridHeight = 5;
-    private float cellSize = 62f;
+    private int gridHeight = 8;
+    private float cellSize = 150f;
 
     private CellData[,] cells;
 
@@ -122,6 +155,33 @@ public class HexMapEditorWindow : EditorWindow
 
     private bool IsRandomCandidateMode =>
         mode == EditorMode.RandomGeneration && !randomMapGenerated;
+
+    // =========================================================
+    // Shape Preset
+    // =========================================================
+
+    [SerializeField]
+    private int presetThickness = 1;
+
+    [SerializeField]
+    private bool mirrorHorizontal;
+
+    [SerializeField]
+    private bool mirrorVertical;
+
+    private ShapePreset selectedShapePreset = ShapePreset.None;
+
+    // =========================================================
+    // Drawing
+    // =========================================================
+
+    private bool drawingEnabled;
+    private DrawingMode drawingMode = DrawingMode.Paint;
+
+    private readonly HashSet<Vector2Int> paintedCells =
+        new HashSet<Vector2Int>();
+
+    private Vector2Int? lastPaintedCell;
 
     // =========================================================
     // Node Config
@@ -159,6 +219,7 @@ public class HexMapEditorWindow : EditorWindow
     private float hexSize = 80f;
 
     private bool useRandomOffset = true;
+    public bool isMaxCount = true;
     private float randomOffsetPower = 40f;
 
     private int targetNodeCount = 15;
@@ -211,6 +272,9 @@ public class HexMapEditorWindow : EditorWindow
     private static readonly Color StartColor =
         new Color(0.12f, 0.72f, 0.32f);
 
+    private static readonly Color DrawingColor =
+        new Color(1f, 0.55f, 0.12f);
+
     // =========================================================
     // Open
     // =========================================================
@@ -233,6 +297,8 @@ public class HexMapEditorWindow : EditorWindow
 
         FindNodeConfigs();
         FindNodeButtonPrefab();
+
+        LoadMapPresets();
     }
 
     private void OnFocus()
@@ -538,10 +604,6 @@ public class HexMapEditorWindow : EditorWindow
         return true;
     }
 
-    // =========================================================
-    // Preview Node Configuration
-    // =========================================================
-
     private void ConfigurePreviewNode()
     {
         if (previewNodeButton == null)
@@ -601,10 +663,6 @@ public class HexMapEditorWindow : EditorWindow
         foreach (Transform child in target.transform)
             SetLayerRecursively(child.gameObject, layer);
     }
-
-    // =========================================================
-    // Preview Appearance
-    // =========================================================
 
     private void ApplyPreviewAppearance(CellData cell)
     {
@@ -668,10 +726,6 @@ public class HexMapEditorWindow : EditorWindow
 
         Canvas.ForceUpdateCanvases();
     }
-
-    // =========================================================
-    // Preview Texture
-    // =========================================================
 
     private string GetPreviewKey(CellData cell)
     {
@@ -769,10 +823,6 @@ public class HexMapEditorWindow : EditorWindow
         DrawStatusBar();
     }
 
-    // =========================================================
-    // Toolbar
-    // =========================================================
-
     private void DrawToolbar()
     {
         EditorGUILayout.BeginHorizontal(
@@ -839,10 +889,15 @@ public class HexMapEditorWindow : EditorWindow
 
         settingsScroll = EditorGUILayout.BeginScrollView(settingsScroll);
 
+        // 맵 프리셋 UI를 가장 위에 배치
+        DrawMapPresetPanel();
+
         if (mode == EditorMode.RandomGeneration)
             DrawGenerationSettings();
         else
             DrawFixedMapSettings();
+
+
 
         EditorGUILayout.Space(12);
 
@@ -927,8 +982,12 @@ public class HexMapEditorWindow : EditorWindow
         if (GUILayout.Button("Import JSON"))
             LoadMap();
 
+        EditorGUILayout.Space(5);
+
         EditorGUILayout.EndScrollView();
         EditorGUILayout.EndVertical();
+
+
     }
 
     // =========================================================
@@ -946,16 +1005,7 @@ public class HexMapEditorWindow : EditorWindow
         newHeight = Mathf.Clamp(newHeight, 1, 40);
 
         if (newWidth != gridWidth || newHeight != gridHeight)
-        {
-            if (EditorUtility.DisplayDialog(
-                "Resize Grid",
-                "격자 크기를 변경하면 후보 데이터가 초기화됩니다.",
-                "Resize",
-                "Cancel"))
-            {
-                CreateGrid(newWidth, newHeight);
-            }
-        }
+            CreateGrid(newWidth, newHeight);
 
         cellSize = EditorGUILayout.Slider(
             "Cell Size",
@@ -991,6 +1041,8 @@ public class HexMapEditorWindow : EditorWindow
 
         DrawSectionTitle("Map Structure");
 
+        isMaxCount = EditorGUILayout.Toggle("노드 개수 최대 설정", isMaxCount);
+
         targetNodeCount = EditorGUILayout.IntField(
             "Target Node Count",
             targetNodeCount
@@ -1008,25 +1060,10 @@ public class HexMapEditorWindow : EditorWindow
 
         DrawSectionTitle("Distance Rules");
 
-        lessLenFromBoss = EditorGUILayout.IntField(
-            "Boss Distance",
-            lessLenFromBoss
-        );
-
-        lessLenEliteBattle = EditorGUILayout.IntField(
-            "Elite Min Distance",
-            lessLenEliteBattle
-        );
-
-        lessLenShop = EditorGUILayout.IntField(
-            "Shop Min Distance",
-            lessLenShop
-        );
-
-        minShopDistance = EditorGUILayout.IntField(
-            "Shop Separation",
-            minShopDistance
-        );
+        lessLenFromBoss = EditorGUILayout.IntField("Boss Distance", lessLenFromBoss);
+        lessLenEliteBattle = EditorGUILayout.IntField("Elite Min Distance", lessLenEliteBattle);
+        lessLenShop = EditorGUILayout.IntField("Shop Min Distance", lessLenShop);
+        minShopDistance = EditorGUILayout.IntField("Shop Separation", minShopDistance);
 
         lessLenFromBoss = Mathf.Max(0, lessLenFromBoss);
         lessLenEliteBattle = Mathf.Max(0, lessLenEliteBattle);
@@ -1037,16 +1074,8 @@ public class HexMapEditorWindow : EditorWindow
 
         DrawSectionTitle("Node Counts");
 
-        normalBattleCount = EditorGUILayout.IntField(
-            "Normal Battle",
-            normalBattleCount
-        );
-
-        eliteBattleCount = EditorGUILayout.IntField(
-            "Elite Battle",
-            eliteBattleCount
-        );
-
+        normalBattleCount = EditorGUILayout.IntField("Normal Battle", normalBattleCount);
+        eliteBattleCount = EditorGUILayout.IntField("Elite Battle", eliteBattleCount);
         bossCount = EditorGUILayout.IntField("Boss", bossCount);
         shopCount = EditorGUILayout.IntField("Shop", shopCount);
         obstacleCount = EditorGUILayout.IntField("Obstacle", obstacleCount);
@@ -1056,6 +1085,10 @@ public class HexMapEditorWindow : EditorWindow
         bossCount = Mathf.Max(0, bossCount);
         shopCount = Mathf.Max(0, shopCount);
         obstacleCount = Mathf.Max(0, obstacleCount);
+
+        EditorGUILayout.Space(12);
+
+        DrawMapShapePreset();
 
         EditorGUILayout.Space(12);
 
@@ -1098,6 +1131,1057 @@ public class HexMapEditorWindow : EditorWindow
         }
     }
 
+    // =========================================================
+    // Shape Preset UI
+    // =========================================================
+
+    private void DrawMapShapePreset()
+    {
+        DrawSectionTitle("맵 모양 프리셋");
+
+        EditorGUILayout.LabelField("기본 모양", EditorStyles.miniBoldLabel);
+
+        DrawPresetButtonRow(
+            new ShapePreset[]
+            {
+                ShapePreset.Horizontal,
+                ShapePreset.Vertical,
+                ShapePreset.Diagonal
+            },
+            new string[] { "ㅡ", "ㅣ", "／" },
+            new string[] { "가로", "세로", "대각선" }
+        );
+
+        EditorGUILayout.Space(4);
+        EditorGUILayout.LabelField("도형", EditorStyles.miniBoldLabel);
+
+        DrawPresetButtonRow(
+            new ShapePreset[]
+            {
+                ShapePreset.Circle,
+                ShapePreset.Rectangle,
+                ShapePreset.Triangle,
+                ShapePreset.Diamond
+            },
+            new string[] { "○", "□", "△", "◇" },
+            new string[] { "원", "사각형", "삼각형", "마름모" }
+        );
+
+        EditorGUILayout.Space(4);
+        EditorGUILayout.LabelField("한글 모양", EditorStyles.miniBoldLabel);
+
+        DrawPresetButtonRow(
+            new ShapePreset[]
+            {
+                ShapePreset.Mieum,
+                ShapePreset.Ieung,
+                ShapePreset.Siot,
+                ShapePreset.Nieun,
+                ShapePreset.Giyeok,
+                ShapePreset.Digeut
+            },
+            new string[] { "ㅁ", "ㅇ", "ㅅ", "ㄴ", "ㄱ", "ㄷ" },
+            new string[] { "ㅁ", "ㅇ", "ㅅ", "ㄴ", "ㄱ", "ㄷ" }
+        );
+
+        EditorGUILayout.Space(6);
+
+        EditorGUILayout.BeginHorizontal();
+
+        GUILayout.Label("두께", GUILayout.Width(40));
+
+        int maxThickness = Mathf.Max(1, Mathf.Min(gridWidth, gridHeight));
+
+        presetThickness = EditorGUILayout.IntSlider(
+            presetThickness,
+            1,
+            Mathf.Max(1, Mathf.Max(gridWidth, gridHeight))
+        );
+
+        presetThickness = Mathf.Clamp(
+            presetThickness,
+            1,
+            Mathf.Max(1, Mathf.Max(gridWidth, gridHeight))
+        );
+
+        EditorGUILayout.EndHorizontal();
+
+        EditorGUILayout.BeginHorizontal();
+
+        mirrorHorizontal = GUILayout.Toggle(
+            mirrorHorizontal,
+            "좌우 반전",
+            "Button"
+        );
+
+        mirrorVertical = GUILayout.Toggle(
+            mirrorVertical,
+            "상하 반전",
+            "Button"
+        );
+
+        EditorGUILayout.EndHorizontal();
+
+        EditorGUILayout.HelpBox(
+            "같은 모양 버튼을 다시 누르면 해당 모양 후보만 제거됩니다.\n" +
+            "반전은 새로 적용할 모양에 반영됩니다.",
+            MessageType.None
+        );
+
+        EditorGUILayout.Space(8);
+
+        // DrawDrawingControls();
+    }
+
+    private void DrawPresetButtonRow(
+        ShapePreset[] presets,
+        string[] labels,
+        string[] tooltips)
+    {
+        EditorGUILayout.BeginHorizontal();
+
+        for (int i = 0; i < presets.Length; i++)
+        {
+            ShapePreset preset = presets[i];
+
+            bool active = IsPresetComplete(preset);
+
+            Color previous = GUI.backgroundColor;
+
+            GUI.backgroundColor = active
+                ? new Color(0.35f, 0.65f, 0.45f)
+                : new Color(0.85f, 0.85f, 0.85f);
+
+            GUIStyle style = new GUIStyle(GUI.skin.button)
+            {
+                fontSize = 16,
+                fontStyle = FontStyle.Bold,
+                fixedHeight = 30,
+                padding = new RectOffset(2, 2, 2, 2)
+            };
+
+            if (GUILayout.Button(
+                new GUIContent(labels[i], tooltips[i]),
+                style,
+                GUILayout.ExpandWidth(true)))
+            {
+                ApplyShapePreset(preset);
+            }
+
+            GUI.backgroundColor = previous;
+        }
+
+        EditorGUILayout.EndHorizontal();
+    }
+
+    private bool IsPresetComplete(ShapePreset preset)
+    {
+        if (cells == null || preset == ShapePreset.None)
+            return false;
+
+        bool found = false;
+
+        for (int y = 0; y < gridHeight; y++)
+        {
+            for (int x = 0; x < gridWidth; x++)
+            {
+                CellData cell = cells[x, y];
+
+                bool expected = IsShapePresetCell(
+                    preset,
+                    x,
+                    y,
+                    presetThickness,
+                    mirrorHorizontal,
+                    mirrorVertical
+                );
+
+                if (expected)
+                {
+                    if (!cell.blockedCandidate &&
+                        IsPresetSourceEnabled(cell, preset))
+                    {
+                        found = true;
+                    }
+                    else
+                    {
+                        return false;
+                    }
+                }
+            }
+        }
+
+        return found;
+    }
+
+    private bool IsPresetSourceEnabled(CellData cell, ShapePreset preset)
+    {
+        switch (preset)
+        {
+            case ShapePreset.Horizontal:
+                return cell.horizontalCandidate;
+
+            case ShapePreset.Vertical:
+                return cell.verticalCandidate;
+
+            case ShapePreset.Diagonal:
+                return cell.diagonalCandidate;
+
+            default:
+                return cell.shapeCandidate;
+        }
+    }
+
+    // =========================================================
+    // Apply Shape Preset
+    // =========================================================
+
+    private void ApplyShapePreset(ShapePreset preset)
+    {
+        if (cells == null || preset == ShapePreset.None)
+            return;
+
+        bool remove = IsPresetComplete(preset);
+
+        if (preset == ShapePreset.Horizontal ||
+            preset == ShapePreset.Vertical ||
+            preset == ShapePreset.Diagonal)
+        {
+            for (int y = 0; y < gridHeight; y++)
+            {
+                for (int x = 0; x < gridWidth; x++)
+                {
+                    CellData cell = cells[x, y];
+
+                    bool inside = IsShapePresetCell(
+                        preset,
+                        x,
+                        y,
+                        presetThickness,
+                        mirrorHorizontal,
+                        mirrorVertical
+                    );
+
+                    if (!inside)
+                        continue;
+
+                    if (remove)
+                    {
+                        SetPresetSource(cell, preset, false);
+                    }
+                    else
+                    {
+                        cell.blockedCandidate = false;
+                        SetPresetSource(cell, preset, true);
+                    }
+
+                    RefreshCandidateState(cell);
+                }
+            }
+        }
+        else
+        {
+            // 도형 프리셋은 공용 shapeCandidate를 사용한다.
+            // 다른 도형을 적용할 때 기존 도형 후보를 교체한다.
+            if (remove)
+            {
+                for (int y = 0; y < gridHeight; y++)
+                {
+                    for (int x = 0; x < gridWidth; x++)
+                    {
+                        cells[x, y].shapeCandidate = false;
+                        RefreshCandidateState(cells[x, y]);
+                    }
+                }
+
+                selectedShapePreset = ShapePreset.None;
+            }
+            else
+            {
+                for (int y = 0; y < gridHeight; y++)
+                {
+                    for (int x = 0; x < gridWidth; x++)
+                    {
+                        CellData cell = cells[x, y];
+
+                        cell.shapeCandidate = false;
+
+                        if (IsShapePresetCell(
+                            preset,
+                            x,
+                            y,
+                            presetThickness,
+                            mirrorHorizontal,
+                            mirrorVertical))
+                        {
+                            cell.blockedCandidate = false;
+                            cell.shapeCandidate = true;
+                        }
+
+                        RefreshCandidateState(cell);
+                    }
+                }
+
+                selectedShapePreset = preset;
+            }
+        }
+
+        SyncTargetNodeCount();
+
+        ClearGeneratedData();
+        Repaint();
+    }
+
+    private void SetPresetSource(
+        CellData cell,
+        ShapePreset preset,
+        bool value)
+    {
+        switch (preset)
+        {
+            case ShapePreset.Horizontal:
+                cell.horizontalCandidate = value;
+                break;
+
+            case ShapePreset.Vertical:
+                cell.verticalCandidate = value;
+                break;
+
+            case ShapePreset.Diagonal:
+                cell.diagonalCandidate = value;
+                break;
+        }
+    }
+
+    // =========================================================
+    // Shape Calculation
+    // =========================================================
+
+    private bool IsShapePresetCell(
+        ShapePreset preset,
+        int x,
+        int y,
+        int thickness,
+        bool mirrorX,
+        bool mirrorY)
+    {
+        if (gridWidth <= 0 || gridHeight <= 0)
+            return false;
+
+        thickness = Mathf.Clamp(
+            thickness,
+            1,
+            Mathf.Max(gridWidth, gridHeight)
+        );
+
+        // 가로
+        if (preset == ShapePreset.Horizontal)
+        {
+            int start = (gridHeight - thickness) / 2;
+            return y >= start && y < start + thickness;
+        }
+
+        // 세로
+        if (preset == ShapePreset.Vertical)
+        {
+            int start = (gridWidth - thickness) / 2;
+            return x >= start && x < start + thickness;
+        }
+
+        // 육각형 격자의 실제 화면상 셀 중심 좌표를 사용한다.
+        // 홀수 행은 오른쪽으로 반 칸 이동하므로 이를 반영한다.
+        float cellX = x + 0.5f + (y % 2 == 1 ? 0.5f : 0f);
+        float cellY = (y + 0.5f) * 0.8660254f;
+
+        float shapeWidth = Mathf.Max(1f, gridWidth + 0.5f);
+        float shapeHeight = Mathf.Max(
+            1f,
+            gridHeight * 0.8660254f
+        );
+
+        float px = cellX / shapeWidth;
+        float py = cellY / shapeHeight;
+
+        // 반전은 도형 좌표에 적용한다.
+        if (mirrorX)
+            px = 1f - px;
+
+        if (mirrorY)
+            py = 1f - py;
+
+        // 두께는 실제 화면상 셀 간격 기준으로 계산한다.
+        float pointX = px * shapeWidth;
+        float pointY = py * shapeHeight;
+
+        float centerX = shapeWidth * 0.5f;
+        float centerY = shapeHeight * 0.5f;
+
+        float halfThickness = Mathf.Max(
+            0.5f,
+            thickness * 0.5f
+        );
+
+
+        switch (preset)
+        {
+            // -------------------------------------------------
+            // 대각선
+            // -------------------------------------------------
+            case ShapePreset.Diagonal:
+                {
+                    Vector2 a = ToPhysical(
+                        TransformShapePoint(new Vector2(0.05f, 0.05f)),
+                        shapeWidth,
+                        shapeHeight
+                    );
+
+                    Vector2 b = ToPhysical(
+                        TransformShapePoint(new Vector2(0.95f, 0.95f)),
+                        shapeWidth,
+                        shapeHeight
+                    );
+
+                    return IsNearSegmentPhysical(
+                        pointX, pointY,
+                        a, b,
+                        halfThickness
+                    );
+                }
+
+            // -------------------------------------------------
+            // 원 : 내부 전체 채우기
+            // -------------------------------------------------
+            case ShapePreset.Circle:
+                {
+                    float radius = Mathf.Min(
+                        shapeWidth,
+                        shapeHeight
+                    ) * 0.46f;
+
+                    float dx = pointX - centerX;
+                    float dy = pointY - centerY;
+
+                    return dx * dx + dy * dy <= radius * radius;
+                }
+
+            // -------------------------------------------------
+            // ㅇ : 외곽선만 채우기
+            // -------------------------------------------------
+            case ShapePreset.Ieung:
+                {
+                    float radius = Mathf.Min(
+                        shapeWidth,
+                        shapeHeight
+                    ) * 0.46f;
+
+                    float dx = pointX - centerX;
+                    float dy = pointY - centerY;
+
+                    float distance = Mathf.Sqrt(
+                        dx * dx + dy * dy
+                    );
+
+                    return Mathf.Abs(distance - radius)
+                        <= halfThickness;
+                }
+
+            // -------------------------------------------------
+            // 사각형 : 내부 전체 채우기
+            // -------------------------------------------------
+            case ShapePreset.Rectangle:
+                {
+                    return px >= 0.02f &&
+                           px <= 0.98f &&
+                           py >= 0.02f &&
+                           py <= 0.98f;
+                }
+
+            // -------------------------------------------------
+            // ㅁ : 외곽선만 채우기
+            // -------------------------------------------------
+            case ShapePreset.Mieum:
+                {
+                    Vector2 topLeft = ToPhysical(
+                        TransformShapePoint(new Vector2(0.02f, 0.02f)),
+                        shapeWidth, shapeHeight
+                    );
+
+                    Vector2 topRight = ToPhysical(
+                        TransformShapePoint(new Vector2(0.98f, 0.02f)),
+                        shapeWidth, shapeHeight
+                    );
+
+                    Vector2 bottomRight = ToPhysical(
+                        TransformShapePoint(new Vector2(0.98f, 0.98f)),
+                        shapeWidth, shapeHeight
+                    );
+
+                    Vector2 bottomLeft = ToPhysical(
+                        TransformShapePoint(new Vector2(0.02f, 0.98f)),
+                        shapeWidth, shapeHeight
+                    );
+
+                    return
+                        IsNearSegmentPhysical(
+                            pointX, pointY,
+                            topLeft, topRight,
+                            halfThickness
+                        ) ||
+                        IsNearSegmentPhysical(
+                            pointX, pointY,
+                            topRight, bottomRight,
+                            halfThickness
+                        ) ||
+                        IsNearSegmentPhysical(
+                            pointX, pointY,
+                            bottomRight, bottomLeft,
+                            halfThickness
+                        ) ||
+                        IsNearSegmentPhysical(
+                            pointX, pointY,
+                            bottomLeft, topLeft,
+                            halfThickness
+                        );
+                }
+
+            // -------------------------------------------------
+            // 삼각형 : 내부 전체 채우기
+            // -------------------------------------------------
+            case ShapePreset.Triangle:
+                {
+                    Vector2 a = TransformShapePoint(
+                        new Vector2(0.5f, 0.02f)
+                    );
+
+                    Vector2 b = TransformShapePoint(
+                        new Vector2(0.02f, 0.98f)
+                    );
+
+                    Vector2 c = TransformShapePoint(
+                        new Vector2(0.98f, 0.98f)
+                    );
+
+                    return IsPointInsideTriangle(
+                        px, py,
+                        a, b, c
+                    );
+                }
+
+            // -------------------------------------------------
+            // 마름모 : 외곽선만 채우기
+            // -------------------------------------------------
+            case ShapePreset.Diamond:
+                {
+                    Vector2 top = ToPhysical(
+                        TransformShapePoint(new Vector2(0.5f, 0.02f)),
+                        shapeWidth, shapeHeight
+                    );
+
+                    Vector2 right = ToPhysical(
+                        TransformShapePoint(new Vector2(0.98f, 0.5f)),
+                        shapeWidth, shapeHeight
+                    );
+
+                    Vector2 bottom = ToPhysical(
+                        TransformShapePoint(new Vector2(0.5f, 0.98f)),
+                        shapeWidth, shapeHeight
+                    );
+
+                    Vector2 left = ToPhysical(
+                        TransformShapePoint(new Vector2(0.02f, 0.5f)),
+                        shapeWidth, shapeHeight
+                    );
+
+                    return
+                        IsNearSegmentPhysical(
+                            pointX, pointY,
+                            top, right,
+                            halfThickness
+                        ) ||
+                        IsNearSegmentPhysical(
+                            pointX, pointY,
+                            right, bottom,
+                            halfThickness
+                        ) ||
+                        IsNearSegmentPhysical(
+                            pointX, pointY,
+                            bottom, left,
+                            halfThickness
+                        ) ||
+                        IsNearSegmentPhysical(
+                            pointX, pointY,
+                            left, top,
+                            halfThickness
+                        );
+                }
+
+            // -------------------------------------------------
+            // ㅅ : 아래쪽 양 끝에서 위쪽 중앙으로 모이는 형태
+            // -------------------------------------------------
+            case ShapePreset.Siot:
+                {
+                    Vector2 bottomLeft = ToPhysical(
+                        TransformShapePoint(new Vector2(0.02f, 0.95f)),
+                        shapeWidth,
+                        shapeHeight
+                    );
+
+                    Vector2 bottomRight = ToPhysical(
+                        TransformShapePoint(new Vector2(0.98f, 0.95f)),
+                        shapeWidth,
+                        shapeHeight
+                    );
+
+                    Vector2 top = ToPhysical(
+                        TransformShapePoint(new Vector2(0.5f, 0.05f)),
+                        shapeWidth,
+                        shapeHeight
+                    );
+
+                    return
+                        IsNearSegmentPhysical(
+                            pointX, pointY,
+                            bottomLeft, top,
+                            halfThickness
+                        ) ||
+                        IsNearSegmentPhysical(
+                            pointX, pointY,
+                            bottomRight, top,
+                            halfThickness
+                        );
+                }
+
+            // -------------------------------------------------
+            // ㄴ
+            // -------------------------------------------------
+            case ShapePreset.Nieun:
+                {
+                    Vector2 topLeft = ToPhysical(
+                        TransformShapePoint(new Vector2(0.03f, 0.03f)),
+                        shapeWidth, shapeHeight
+                    );
+
+                    Vector2 bottomLeft = ToPhysical(
+                        TransformShapePoint(new Vector2(0.03f, 0.97f)),
+                        shapeWidth, shapeHeight
+                    );
+
+                    Vector2 bottomRight = ToPhysical(
+                        TransformShapePoint(new Vector2(0.97f, 0.97f)),
+                        shapeWidth, shapeHeight
+                    );
+
+                    return
+                        IsNearSegmentPhysical(
+                            pointX, pointY,
+                            topLeft, bottomLeft,
+                            halfThickness
+                        ) ||
+                        IsNearSegmentPhysical(
+                            pointX, pointY,
+                            bottomLeft, bottomRight,
+                            halfThickness
+                        );
+                }
+
+            // -------------------------------------------------
+            // ㄱ
+            // -------------------------------------------------
+            case ShapePreset.Giyeok:
+                {
+                    Vector2 topLeft = ToPhysical(
+                        TransformShapePoint(new Vector2(0.03f, 0.03f)),
+                        shapeWidth, shapeHeight
+                    );
+
+                    Vector2 topRight = ToPhysical(
+                        TransformShapePoint(new Vector2(0.97f, 0.03f)),
+                        shapeWidth, shapeHeight
+                    );
+
+                    Vector2 bottomRight = ToPhysical(
+                        TransformShapePoint(new Vector2(0.97f, 0.97f)),
+                        shapeWidth, shapeHeight
+                    );
+
+                    return
+                        IsNearSegmentPhysical(
+                            pointX, pointY,
+                            topLeft, topRight,
+                            halfThickness
+                        ) ||
+                        IsNearSegmentPhysical(
+                            pointX, pointY,
+                            topRight, bottomRight,
+                            halfThickness
+                        );
+                }
+
+            // -------------------------------------------------
+            // ㄷ
+            // -------------------------------------------------
+            case ShapePreset.Digeut:
+                {
+                    Vector2 topLeft = ToPhysical(
+                        TransformShapePoint(new Vector2(0.03f, 0.03f)),
+                        shapeWidth, shapeHeight
+                    );
+
+                    Vector2 topRight = ToPhysical(
+                        TransformShapePoint(new Vector2(0.97f, 0.03f)),
+                        shapeWidth, shapeHeight
+                    );
+
+                    Vector2 bottomLeft = ToPhysical(
+                        TransformShapePoint(new Vector2(0.03f, 0.97f)),
+                        shapeWidth, shapeHeight
+                    );
+
+                    Vector2 bottomRight = ToPhysical(
+                        TransformShapePoint(new Vector2(0.97f, 0.97f)),
+                        shapeWidth, shapeHeight
+                    );
+
+                    return
+                        IsNearSegmentPhysical(
+                            pointX, pointY,
+                            topLeft, topRight,
+                            halfThickness
+                        ) ||
+                        IsNearSegmentPhysical(
+                            pointX, pointY,
+                            bottomLeft, bottomRight,
+                            halfThickness
+                        ) ||
+                        IsNearSegmentPhysical(
+                            pointX, pointY,
+                            mirrorX ? topRight : topLeft,
+                            mirrorX ? bottomRight : bottomLeft,
+                            halfThickness
+                        );
+                }
+        }
+
+
+        return false;
+    }
+
+
+
+    // =========================================================
+    // Point Inside Triangle
+    // =========================================================
+
+    private bool IsPointInsideTriangle(
+        float px,
+        float py,
+        Vector2 a,
+        Vector2 b,
+        Vector2 c)
+    {
+        float denominator =
+            (b.y - c.y) * (a.x - c.x) +
+            (c.x - b.x) * (a.y - c.y);
+
+        if (Mathf.Abs(denominator) < 0.000001f)
+            return false;
+
+        float alpha =
+            ((b.y - c.y) * (px - c.x) +
+             (c.x - b.x) * (py - c.y)) /
+            denominator;
+
+        float beta =
+            ((c.y - a.y) * (px - c.x) +
+             (a.x - c.x) * (py - c.y)) /
+            denominator;
+
+        float gamma = 1f - alpha - beta;
+
+        return alpha >= -0.0001f &&
+               beta >= -0.0001f &&
+               gamma >= -0.0001f;
+    }
+
+    // =========================================================
+    // Physical Segment Distance
+    // =========================================================
+
+    private bool IsNearSegmentPhysical(
+        float px,
+        float py,
+        Vector2 a,
+        Vector2 b,
+        float halfThickness)
+    {
+        Vector2 point = new Vector2(px, py);
+
+        Vector2 segment = b - a;
+
+        float lengthSquared = segment.sqrMagnitude;
+
+        float t = lengthSquared <= 0.0001f
+            ? 0f
+            : Mathf.Clamp01(
+                Vector2.Dot(point - a, segment) /
+                lengthSquared
+            );
+
+        Vector2 closest = a + segment * t;
+
+        float distance = Vector2.Distance(
+            point,
+            closest
+        );
+
+        return distance <= halfThickness;
+    }
+
+    // =========================================================
+    // Normalized Segment Distance
+    // =========================================================
+
+    private bool IsNearSegmentNormalized(
+        float px,
+        float py,
+        Vector2 a,
+        Vector2 b,
+        float halfThickness,
+        float shapeWidth,
+        float shapeHeight)
+    {
+        Vector2 physicalA = new Vector2(
+            a.x * shapeWidth,
+            a.y * shapeHeight
+        );
+
+        Vector2 physicalB = new Vector2(
+            b.x * shapeWidth,
+            b.y * shapeHeight
+        );
+
+        return IsNearSegmentPhysical(
+            px,
+            py,
+            physicalA,
+            physicalB,
+            halfThickness
+        );
+    }
+
+
+    private bool IsNearSegment(
+        float px,
+        float py,
+        Vector2 a,
+        Vector2 b,
+        int thickness)
+    {
+        // 셀 좌표 단위로 거리를 계산하여 가로/세로 비율 차이를 보정한다.
+        Vector2 point = new Vector2(
+            px * gridWidth,
+            py * gridHeight
+        );
+
+        Vector2 start = new Vector2(
+            a.x * gridWidth,
+            a.y * gridHeight
+        );
+
+        Vector2 end = new Vector2(
+            b.x * gridWidth,
+            b.y * gridHeight
+        );
+
+        Vector2 segment = end - start;
+
+        float lengthSquared = segment.sqrMagnitude;
+
+        float t = lengthSquared <= 0.0001f
+            ? 0f
+            : Mathf.Clamp01(Vector2.Dot(point - start, segment) / lengthSquared);
+
+        Vector2 closest = start + segment * t;
+
+        float distance = Vector2.Distance(point, closest);
+
+        return distance <= Mathf.Max(0.5f, thickness * 0.5f);
+    }
+
+    // =========================================================
+    // Drawing UI
+    // =========================================================
+
+    private void DrawDrawingControls()
+    {
+        DrawSectionTitle("그림판");
+
+        drawingEnabled = EditorGUILayout.Toggle(
+            "그림판 사용",
+            drawingEnabled
+        );
+
+        using (new EditorGUI.DisabledScope(!drawingEnabled))
+        {
+            EditorGUILayout.BeginHorizontal();
+
+            bool paintSelected = drawingMode == DrawingMode.Paint;
+
+            if (GUILayout.Toggle(
+                paintSelected,
+                "칠하기",
+                "Button"))
+            {
+                drawingMode = DrawingMode.Paint;
+            }
+
+            bool eraseSelected = drawingMode == DrawingMode.Erase;
+
+            if (GUILayout.Toggle(
+                eraseSelected,
+                "지우기",
+                "Button"))
+            {
+                drawingMode = DrawingMode.Erase;
+            }
+
+            EditorGUILayout.EndHorizontal();
+
+            EditorGUILayout.LabelField(
+                $"임시로 칠한 칸: {paintedCells.Count}개"
+            );
+
+            EditorGUILayout.BeginHorizontal();
+
+            if (GUILayout.Button("적용"))
+                ApplyDrawing();
+
+            if (GUILayout.Button("초기화"))
+                ClearDrawing();
+
+            EditorGUILayout.EndHorizontal();
+        }
+
+        EditorGUILayout.HelpBox(
+            "그림판을 켠 상태에서 맵 칸을 드래그하세요.\n" +
+            "적용 버튼을 눌러야 실제 후보 영역에 반영됩니다.",
+            MessageType.None
+        );
+    }
+
+    private void ApplyDrawing()
+    {
+        if (paintedCells.Count == 0)
+            return;
+
+        foreach (Vector2Int coord in paintedCells)
+        {
+            if (!IsInsideGrid(coord))
+                continue;
+
+            CellData cell = cells[coord.x, coord.y];
+
+            cell.blockedCandidate = false;
+            cell.manualCandidate = true;
+
+            RefreshCandidateState(cell);
+        }
+
+        paintedCells.Clear();
+        lastPaintedCell = null;
+
+        ClearGeneratedData();
+        Repaint();
+    }
+
+    private void ClearDrawing()
+    {
+        paintedCells.Clear();
+        lastPaintedCell = null;
+        Repaint();
+    }
+
+    private void PaintCell(Vector2Int coord)
+    {
+        if (!IsInsideGrid(coord))
+            return;
+
+        if (lastPaintedCell.HasValue &&
+            lastPaintedCell.Value == coord)
+            return;
+
+        lastPaintedCell = coord;
+
+        if (drawingMode == DrawingMode.Paint)
+            paintedCells.Add(coord);
+        else
+            paintedCells.Remove(coord);
+
+        Repaint();
+    }
+
+    // =========================================================
+    // Candidate State
+    // =========================================================
+
+    private void RefreshAllCandidateStates()
+    {
+        if (cells == null)
+            return;
+
+        for (int y = 0; y < gridHeight; y++)
+        {
+            for (int x = 0; x < gridWidth; x++)
+                RefreshCandidateState(cells[x, y]);
+        }
+    }
+
+    private void RefreshCandidateState(CellData cell)
+    {
+        if (cell == null)
+            return;
+
+        cell.candidate =
+            !cell.blockedCandidate &&
+            (
+                cell.manualCandidate ||
+                cell.horizontalCandidate ||
+                cell.verticalCandidate ||
+                cell.diagonalCandidate ||
+                cell.shapeCandidate
+            );
+
+        if (!cell.candidate)
+            cell.startCandidate = false;
+    }
+
+    private void ClearGeneratedData()
+    {
+        generatedNodes.Clear();
+        generatedEdges.Clear();
+        activeCoords.Clear();
+
+        randomMapGenerated = false;
+        lastGeneratedNodeCount = 0;
+
+        startCoord = Vector2Int.zero;
+
+        for (int y = 0; y < gridHeight; y++)
+        {
+            for (int x = 0; x < gridWidth; x++)
+            {
+                CellData cell = cells[x, y];
+
+                cell.hasNode = false;
+                cell.isStart = false;
+                cell.distance = 0;
+                cell.offset = Vector2.zero;
+            }
+        }
+
+        selectedCell = null;
+    }
+
     private void DrawFixedMapSettings()
     {
         DrawSectionTitle("Fixed Map Settings");
@@ -1137,7 +2221,7 @@ public class HexMapEditorWindow : EditorWindow
 
         GUILayout.Label(
             IsRandomCandidateMode
-                ? "Blue: Candidate | Green: Start Candidate | Green Line: Available Path"
+                ? "Blue: Candidate | Green: Start Candidate | Orange: Drawing"
                 : "Generated Nodes and Connections",
             EditorStyles.miniLabel
         );
@@ -1278,33 +2362,21 @@ public class HexMapEditorWindow : EditorWindow
                         Handles.color =
                             new Color(1f, 0.82f, 0.28f, 1f);
 
-                        Handles.DrawAAPolyLine(
-                            4f,
-                            center,
-                            nextPosition
-                        );
+                        Handles.DrawAAPolyLine(4f, center, nextPosition);
                     }
                     else if (bothCandidates)
                     {
                         Handles.color =
                             new Color(0.35f, 0.85f, 0.65f, 0.9f);
 
-                        Handles.DrawAAPolyLine(
-                            3f,
-                            center,
-                            nextPosition
-                        );
+                        Handles.DrawAAPolyLine(3f, center, nextPosition);
                     }
                     else
                     {
                         Handles.color =
                             new Color(0.40f, 0.44f, 0.53f, 0.25f);
 
-                        Handles.DrawAAPolyLine(
-                            1.5f,
-                            center,
-                            nextPosition
-                        );
+                        Handles.DrawAAPolyLine(1.5f, center, nextPosition);
                     }
                 }
             }
@@ -1327,17 +2399,11 @@ public class HexMapEditorWindow : EditorWindow
                 continue;
 
             Vector2 a = GetGeneratedPosition(
-                edge.a,
-                spacingX,
-                spacingY,
-                padding
+                edge.a, spacingX, spacingY, padding
             );
 
             Vector2 b = GetGeneratedPosition(
-                edge.b,
-                spacingX,
-                spacingY,
-                padding
+                edge.b, spacingX, spacingY, padding
             );
 
             bool selected =
@@ -1348,11 +2414,7 @@ public class HexMapEditorWindow : EditorWindow
                 ? new Color(1f, 0.82f, 0.28f, 1f)
                 : new Color(0.72f, 0.75f, 0.82f, 0.9f);
 
-            Handles.DrawAAPolyLine(
-                selected ? 4f : 2f,
-                a,
-                b
-            );
+            Handles.DrawAAPolyLine(selected ? 4f : 2f, a, b);
         }
     }
 
@@ -1376,7 +2438,20 @@ public class HexMapEditorWindow : EditorWindow
             radius
         );
 
-        bool selected = IsSelectedCell(new Vector2Int(x, y));
+        Vector2Int coord = new Vector2Int(x, y);
+
+        if (paintedCells.Contains(coord))
+        {
+            Handles.color = DrawingColor;
+
+            Handles.DrawSolidDisc(
+                center,
+                Vector3.forward,
+                radius * 0.78f
+            );
+        }
+
+        bool selected = IsSelectedCell(coord);
 
         Handles.color = selected
             ? Color.white
@@ -1399,9 +2474,11 @@ public class HexMapEditorWindow : EditorWindow
 
         string label = cell.startCandidate
             ? "START"
-            : cell.candidate
-                ? "NODE"
-                : $"{x},{y}";
+            : paintedCells.Contains(coord)
+                ? "DRAW"
+                : cell.candidate
+                    ? "NODE"
+                    : $"{x},{y}";
 
         DrawCellLabel(center, radius, label);
 
@@ -1593,26 +2670,13 @@ public class HexMapEditorWindow : EditorWindow
 
         switch (cell.type)
         {
-            case NodeType.Normal:
-                return HexNode.NodeType.Normal;
-
-            case NodeType.Elite:
-                return HexNode.NodeType.Elite;
-
-            case NodeType.Shop:
-                return HexNode.NodeType.Shop;
-
-            case NodeType.Event:
-                return HexNode.NodeType.Event;
-
-            case NodeType.Trap:
-                return HexNode.NodeType.Trap;
-
-            case NodeType.Boss:
-                return HexNode.NodeType.Boss;
-
-            default:
-                return HexNode.NodeType.Empty;
+            case NodeType.Normal: return HexNode.NodeType.Normal;
+            case NodeType.Elite: return HexNode.NodeType.Elite;
+            case NodeType.Shop: return HexNode.NodeType.Shop;
+            case NodeType.Event: return HexNode.NodeType.Event;
+            case NodeType.Trap: return HexNode.NodeType.Trap;
+            case NodeType.Boss: return HexNode.NodeType.Boss;
+            default: return HexNode.NodeType.Empty;
         }
     }
 
@@ -1638,6 +2702,10 @@ public class HexMapEditorWindow : EditorWindow
         GUI.Label(rect, label, style);
     }
 
+    // =========================================================
+    // Cell Mouse
+    // =========================================================
+
     private void HandleCellMouse(
         Vector2 center,
         float radius,
@@ -1646,7 +2714,11 @@ public class HexMapEditorWindow : EditorWindow
     {
         Event e = Event.current;
 
-        if (e.type != EventType.MouseDown || e.button != 0)
+        if (e.type != EventType.MouseDown &&
+            e.type != EventType.MouseDrag)
+            return;
+
+        if (e.button != 0)
             return;
 
         Vector2 delta = e.mousePosition - center;
@@ -1654,10 +2726,21 @@ public class HexMapEditorWindow : EditorWindow
         if (delta.sqrMagnitude > radius * radius)
             return;
 
-        HandleCellClick(x, y);
+        if (IsRandomCandidateMode && drawingEnabled)
+        {
+            PaintCell(new Vector2Int(x, y));
 
-        e.Use();
-        Repaint();
+            e.Use();
+            return;
+        }
+
+        if (e.type == EventType.MouseDown)
+        {
+            HandleCellClick(x, y);
+
+            e.Use();
+            Repaint();
+        }
     }
 
     // =========================================================
@@ -1697,10 +2780,25 @@ public class HexMapEditorWindow : EditorWindow
         {
             CellData cell = cells[coord.x, coord.y];
 
-            cell.candidate = EditorGUILayout.Toggle(
+            bool newCandidate = EditorGUILayout.Toggle(
                 "Candidate Node",
                 cell.candidate
             );
+
+            if (newCandidate != cell.candidate)
+            {
+                if (newCandidate)
+                {
+                    cell.blockedCandidate = false;
+                    cell.manualCandidate = true;
+                }
+                else
+                {
+                    cell.blockedCandidate = true;
+                }
+
+                RefreshCandidateState(cell);
+            }
 
             if (cell.candidate)
             {
@@ -1718,6 +2816,31 @@ public class HexMapEditorWindow : EditorWindow
             {
                 cell.startCandidate = false;
             }
+
+            EditorGUILayout.LabelField(
+                "Horizontal",
+                cell.horizontalCandidate ? "Enabled" : "Disabled"
+            );
+
+            EditorGUILayout.LabelField(
+                "Vertical",
+                cell.verticalCandidate ? "Enabled" : "Disabled"
+            );
+
+            EditorGUILayout.LabelField(
+                "Diagonal",
+                cell.diagonalCandidate ? "Enabled" : "Disabled"
+            );
+
+            EditorGUILayout.LabelField(
+                "Shape",
+                cell.shapeCandidate ? "Enabled" : "Disabled"
+            );
+
+            EditorGUILayout.LabelField(
+                "Blocked",
+                cell.blockedCandidate ? "Yes" : "No"
+            );
         }
         else if (mode == EditorMode.RandomGeneration)
         {
@@ -1728,15 +2851,8 @@ public class HexMapEditorWindow : EditorWindow
                     cell.isStart ? "Start" : cell.type.ToString()
                 );
 
-                EditorGUILayout.LabelField(
-                    "Distance",
-                    cell.distance.ToString()
-                );
-
-                EditorGUILayout.LabelField(
-                    "Zone",
-                    cell.zone.ToString()
-                );
+                EditorGUILayout.LabelField("Distance", cell.distance.ToString());
+                EditorGUILayout.LabelField("Zone", cell.zone.ToString());
 
                 EditorGUILayout.LabelField(
                     "Position",
@@ -1810,10 +2926,17 @@ public class HexMapEditorWindow : EditorWindow
         {
             CellData cell = cells[x, y];
 
-            cell.candidate = !cell.candidate;
+            if (cell.candidate)
+                cell.blockedCandidate = true;
+            else
+            {
+                cell.blockedCandidate = false;
+                cell.manualCandidate = true;
+            }
 
-            if (!cell.candidate)
-                cell.startCandidate = false;
+            RefreshCandidateState(cell);
+
+            SyncTargetNodeCount();
         }
         else if (mode == EditorMode.FixedMap)
         {
@@ -1839,8 +2962,14 @@ public class HexMapEditorWindow : EditorWindow
                 cells[x, y].startCandidate = false;
         }
 
-        cells[coord.x, coord.y].candidate = true;
-        cells[coord.x, coord.y].startCandidate = true;
+        CellData target = cells[coord.x, coord.y];
+
+        target.blockedCandidate = false;
+        target.manualCandidate = true;
+
+        RefreshCandidateState(target);
+
+        target.startCandidate = true;
     }
 
     private void SetFixedStart(Vector2Int coord)
@@ -1855,7 +2984,7 @@ public class HexMapEditorWindow : EditorWindow
     }
 
     // =========================================================
-    // Generate Map - Actual HexMapGenerator
+    // Generate Map
     // =========================================================
 
     private void GenerateRandomMap()
@@ -1869,6 +2998,8 @@ public class HexMapEditorWindow : EditorWindow
             for (int x = 0; x < gridWidth; x++)
             {
                 CellData cell = cells[x, y];
+
+                RefreshCandidateState(cell);
 
                 if (cell.candidate)
                     activeCoords.Add(new Vector2Int(x, y));
@@ -1911,10 +3042,6 @@ public class HexMapEditorWindow : EditorWindow
 
         try
         {
-            // -------------------------------------------------
-            // 임시 Generator 생성
-            // -------------------------------------------------
-
             temporaryObject = new GameObject(
                 "TemporaryHexMapGenerator"
             );
@@ -1923,10 +3050,6 @@ public class HexMapEditorWindow : EditorWindow
 
             HexMapGenerator generator =
                 temporaryObject.AddComponent<HexMapGenerator>();
-
-            // -------------------------------------------------
-            // Generator Settings
-            // -------------------------------------------------
 
             generator.hexSize = hexSize;
 
@@ -1947,30 +3070,18 @@ public class HexMapEditorWindow : EditorWindow
             generator.shopCount = shopCount;
             generator.obstacleCount = obstacleCount;
 
-            // -------------------------------------------------
-            // Candidate Mask
-            // -------------------------------------------------
-
             StringBuilder maskBuilder = new StringBuilder();
 
             for (int y = 0; y < gridHeight; y++)
             {
                 for (int x = 0; x < gridWidth; x++)
-                {
-                    maskBuilder.Append(
-                        cells[x, y].candidate ? '1' : '0'
-                    );
-                }
+                    maskBuilder.Append(cells[x, y].candidate ? '1' : '0');
 
                 if (y < gridHeight - 1)
                     maskBuilder.Append('\n');
             }
 
             generator.mask = maskBuilder.ToString();
-
-            // -------------------------------------------------
-            // Start Candidates
-            // -------------------------------------------------
 
             generator.startCandidates = new List<Vector2Int>();
 
@@ -1979,18 +3090,9 @@ public class HexMapEditorWindow : EditorWindow
                 for (int x = 0; x < gridWidth; x++)
                 {
                     if (cells[x, y].startCandidate)
-                    {
-                        generator.startCandidates.Add(
-                            new Vector2Int(x, y)
-                        );
-                    }
+                        generator.startCandidates.Add(new Vector2Int(x, y));
                 }
             }
-
-            // -------------------------------------------------
-            // Generate
-            // 기존 HexMapGenerator 알고리즘만 사용
-            // -------------------------------------------------
 
             bool success = generator.GenerateMapForEditor();
 
@@ -2006,30 +3108,13 @@ public class HexMapEditorWindow : EditorWindow
                 return;
             }
 
-            // -------------------------------------------------
-            // Generated Nodes
-            // Reflection 없이 public nodes 직접 사용
-            // -------------------------------------------------
-
             Dictionary<Vector2Int, HexNode> sourceNodes =
                 generator.nodes;
 
             if (sourceNodes == null || sourceNodes.Count == 0)
-            {
-                throw new Exception(
-                    "HexMapGenerator의 생성 결과가 비어 있습니다."
-                );
-            }
-
-            // -------------------------------------------------
-            // Start Coordinate
-            // -------------------------------------------------
+                throw new Exception("HexMapGenerator의 생성 결과가 비어 있습니다.");
 
             startCoord = generator.EditorStartCoord;
-
-            // -------------------------------------------------
-            // Convert Nodes
-            // -------------------------------------------------
 
             foreach (KeyValuePair<Vector2Int, HexNode> pair in sourceNodes)
             {
@@ -2052,18 +3137,23 @@ public class HexMapEditorWindow : EditorWindow
                     y = coord.y,
 
                     candidate = true,
+
+                    manualCandidate = cells[coord.x, coord.y].manualCandidate,
+                    horizontalCandidate = cells[coord.x, coord.y].horizontalCandidate,
+                    verticalCandidate = cells[coord.x, coord.y].verticalCandidate,
+                    diagonalCandidate = cells[coord.x, coord.y].diagonalCandidate,
+                    shapeCandidate = cells[coord.x, coord.y].shapeCandidate,
+
+                    blockedCandidate = cells[coord.x, coord.y].blockedCandidate,
+
                     hasNode = true,
-
-                    startCandidate =
-                        cells[coord.x, coord.y].startCandidate,
-
+                    startCandidate = cells[coord.x, coord.y].startCandidate,
                     isStart = isStart,
 
                     type = convertedType,
                     zone = source.zone,
 
                     distance = source.distance,
-
                     offset = source.uiPos - source.originalPos
                 };
 
@@ -2078,11 +3168,6 @@ public class HexMapEditorWindow : EditorWindow
                 targetCell.distance = source.distance;
                 targetCell.offset = node.offset;
             }
-
-            // -------------------------------------------------
-            // Convert Connections
-            // HexMapGenerator의 실제 links 사용
-            // -------------------------------------------------
 
             foreach (KeyValuePair<Vector2Int, HexNode> pair in sourceNodes)
             {
@@ -2107,21 +3192,11 @@ public class HexMapEditorWindow : EditorWindow
                 }
             }
 
-            // -------------------------------------------------
-            // Finalize
-            // -------------------------------------------------
-
             if (generatedNodes.Count == 0)
-            {
-                throw new Exception(
-                    "생성된 노드를 에디터 데이터로 변환하지 못했습니다."
-                );
-            }
+                throw new Exception("생성된 노드를 에디터 데이터로 변환하지 못했습니다.");
 
             randomMapGenerated = true;
-
             lastGeneratedNodeCount = generatedNodes.Count;
-
             selectedCell = startCoord;
 
             Repaint();
@@ -2145,7 +3220,6 @@ public class HexMapEditorWindow : EditorWindow
         }
         finally
         {
-            // 임시 Generator가 변경한 싱글톤 복원
             HexMapGenerator.Instance = previousInstance;
 
             if (temporaryObject != null)
@@ -2187,10 +3261,20 @@ public class HexMapEditorWindow : EditorWindow
         {
             for (int x = 0; x < gridWidth; x++)
             {
-                cells[x, y].candidate = false;
-                cells[x, y].startCandidate = false;
-                cells[x, y].hasNode = false;
-                cells[x, y].isStart = false;
+                CellData cell = cells[x, y];
+
+                cell.manualCandidate = false;
+                cell.horizontalCandidate = false;
+                cell.verticalCandidate = false;
+                cell.diagonalCandidate = false;
+                cell.shapeCandidate = false;
+                cell.blockedCandidate = false;
+
+                cell.candidate = false;
+                cell.startCandidate = false;
+
+                cell.hasNode = false;
+                cell.isStart = false;
             }
         }
 
@@ -2198,12 +3282,18 @@ public class HexMapEditorWindow : EditorWindow
         generatedEdges.Clear();
         activeCoords.Clear();
 
+        paintedCells.Clear();
+        lastPaintedCell = null;
+        selectedShapePreset = ShapePreset.None;
+
         randomMapGenerated = false;
         lastGeneratedNodeCount = 0;
 
         selectedCell = null;
 
         Repaint();
+
+        SyncTargetNodeCount();
     }
 
     private void ClearAllNodes()
@@ -2218,7 +3308,6 @@ public class HexMapEditorWindow : EditorWindow
         }
 
         selectedCell = null;
-
         Repaint();
     }
 
@@ -2227,10 +3316,18 @@ public class HexMapEditorWindow : EditorWindow
         for (int y = 0; y < gridHeight; y++)
         {
             for (int x = 0; x < gridWidth; x++)
-                cells[x, y].candidate = true;
+            {
+                CellData cell = cells[x, y];
+
+                cell.blockedCandidate = false;
+                cell.manualCandidate = true;
+
+                RefreshCandidateState(cell);
+            }
         }
 
         Repaint();
+        SyncTargetNodeCount();
     }
 
     // =========================================================
@@ -2254,6 +3351,15 @@ public class HexMapEditorWindow : EditorWindow
                     y = y,
 
                     candidate = false,
+
+                    manualCandidate = false,
+                    horizontalCandidate = false,
+                    verticalCandidate = false,
+                    diagonalCandidate = false,
+                    shapeCandidate = false,
+
+                    blockedCandidate = false,
+
                     hasNode = false,
                     startCandidate = false,
                     isStart = false,
@@ -2268,10 +3374,14 @@ public class HexMapEditorWindow : EditorWindow
         generatedEdges.Clear();
         activeCoords.Clear();
 
+        paintedCells.Clear();
+        lastPaintedCell = null;
+
         randomMapGenerated = false;
         lastGeneratedNodeCount = 0;
 
         selectedCell = null;
+        selectedShapePreset = ShapePreset.None;
 
         gridScroll = Vector2.zero;
 
@@ -2463,29 +3573,14 @@ public class HexMapEditorWindow : EditorWindow
     {
         switch (type)
         {
-            case HexNode.NodeType.Normal:
-                return NodeType.Normal;
-
-            case HexNode.NodeType.Elite:
-                return NodeType.Elite;
-
-            case HexNode.NodeType.Shop:
-                return NodeType.Shop;
-
-            case HexNode.NodeType.Event:
-                return NodeType.Event;
-
-            case HexNode.NodeType.Trap:
-                return NodeType.Trap;
-
-            case HexNode.NodeType.Boss:
-                return NodeType.Boss;
-
-            case HexNode.NodeType.Start:
-                return NodeType.Normal;
-
-            default:
-                return NodeType.Normal;
+            case HexNode.NodeType.Normal: return NodeType.Normal;
+            case HexNode.NodeType.Elite: return NodeType.Elite;
+            case HexNode.NodeType.Shop: return NodeType.Shop;
+            case HexNode.NodeType.Event: return NodeType.Event;
+            case HexNode.NodeType.Trap: return NodeType.Trap;
+            case HexNode.NodeType.Boss: return NodeType.Boss;
+            case HexNode.NodeType.Start: return NodeType.Normal;
+            default: return NodeType.Normal;
         }
     }
 
@@ -2519,6 +3614,15 @@ public class HexMapEditorWindow : EditorWindow
                     y = c.y,
 
                     candidate = c.candidate,
+
+                    manualCandidate = c.manualCandidate,
+                    horizontalCandidate = c.horizontalCandidate,
+                    verticalCandidate = c.verticalCandidate,
+                    diagonalCandidate = c.diagonalCandidate,
+                    shapeCandidate = c.shapeCandidate,
+
+                    blockedCandidate = c.blockedCandidate,
+
                     hasNode = c.hasNode,
 
                     startCandidate = c.startCandidate,
@@ -2610,20 +3714,31 @@ public class HexMapEditorWindow : EditorWindow
                     if (!IsInsideGrid(coord))
                         continue;
 
+                    // 이전 JSON 호환:
+                    // 출처 데이터가 없는 기존 후보는 수동 후보로 처리한다.
+                    if (saved.candidate &&
+                        !saved.manualCandidate &&
+                        !saved.horizontalCandidate &&
+                        !saved.verticalCandidate &&
+                        !saved.diagonalCandidate &&
+                        !saved.shapeCandidate)
+                    {
+                        saved.manualCandidate = true;
+                    }
+
+                    RefreshCandidateState(saved);
+
                     cells[saved.x, saved.y] = saved;
                 }
             }
 
-            // -------------------------------------------------
-            // Generated Map 복원
-            // -------------------------------------------------
+            RefreshAllCandidateStates();
 
             randomMapGenerated = file.randomMapGenerated;
             startCoord = file.startCoord;
 
             generatedNodes.Clear();
             generatedEdges.Clear();
-
             activeCoords.Clear();
 
             if (randomMapGenerated)
@@ -2638,11 +3753,7 @@ public class HexMapEditorWindow : EditorWindow
                             activeCoords.Add(new Vector2Int(x, y));
 
                         if (cell.hasNode)
-                        {
-                            generatedNodes[
-                                new Vector2Int(x, y)
-                            ] = cell;
-                        }
+                            generatedNodes[new Vector2Int(x, y)] = cell;
                     }
                 }
 
@@ -2654,9 +3765,7 @@ public class HexMapEditorWindow : EditorWindow
                             !generatedNodes.ContainsKey(edge.b))
                             continue;
 
-                        generatedEdges.Add(
-                            new Edge(edge.a, edge.b)
-                        );
+                        generatedEdges.Add(new Edge(edge.a, edge.b));
                     }
                 }
             }
@@ -2669,6 +3778,9 @@ public class HexMapEditorWindow : EditorWindow
 
             lastFilePath = path;
 
+            paintedCells.Clear();
+            lastPaintedCell = null;
+
             Repaint();
         }
         catch (Exception e)
@@ -2680,4 +3792,37 @@ public class HexMapEditorWindow : EditorWindow
             );
         }
     }
+
+    private Vector2 TransformShapePoint(Vector2 point)
+    {
+        if (mirrorHorizontal)
+            point.x = 1f - point.x;
+
+        if (mirrorVertical)
+            point.y = 1f - point.y;
+
+        return point;
+    }
+
+    private Vector2 ToPhysical(
+        Vector2 normalized,
+        float width,
+        float height)
+    {
+        return new Vector2(
+            normalized.x * width,
+            normalized.y * height
+        );
+    }
+
+    private void SyncTargetNodeCount()
+    {
+        if (mode != EditorMode.RandomGeneration)
+            return;
+
+        targetNodeCount = CountCandidates();
+
+        targetNodeCount = Mathf.Max(1, targetNodeCount);
+    }
 }
+
